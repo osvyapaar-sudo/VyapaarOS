@@ -1,0 +1,15 @@
+{
+  "name": "vyapaaros-licensing-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HWID licensing server + private admin panel for VyapaarOS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "gen:keys": "node scripts/generate-keys.js",
+    "gen:admin-hash": "node scripts/hash-admin-password.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

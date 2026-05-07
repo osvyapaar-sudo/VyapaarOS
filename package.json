@@ -1,0 +1,62 @@
+{
+  "name": "vyapaaros-pro",
+  "version": "1.0.0",
+  "description": "VyapaarOS Pro - Business Management Software",
+  "main": "main.js",
+  "author": "VyapaarOS",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64",
+    "test:smoke": "node tests/smoke.js"
+  },
+  "build": {
+    "appId": "com.vyapaaros.pro",
+    "productName": "VyapaarOS Pro",
+    "copyright": "Copyright (c) 2025 VyapaarOS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "license.html",
+      "package.json",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "node_modules/sql.js/dist/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "VyapaarOS Pro"
+    }
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.1",
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "sql.js": "^1.10.3"
+  }
+}

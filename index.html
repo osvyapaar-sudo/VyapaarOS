@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VyapaarOS Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-shell-hidden">
+<div id="app-loading" style="position:fixed;inset:0;z-index:300000;display:none;align-items:center;justify-content:center;background:rgba(8,12,20,0.92);backdrop-filter:blur(8px);color:#fff;font-family:'DM Sans',sans-serif;">
+  <div id="app-loading-card" style="text-align:center;padding:24px 28px;border:1px solid rgba(255,255,255,0.08);border-radius:28px;background:rgba(255,255,255,0.04);min-width:300px;box-shadow:0 24px 80px rgba(0,0,0,0.35);">
+    <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:700;letter-spacing:0.5px;">VyapaarOS</div>
+    <div id="app-loading-msg" style="margin-top:10px;font-size:14px;color:rgba(255,255,255,0.8);">Loading business data...</div>
+    <div style="margin:18px auto 0;width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,0.18);border-top-color:#00e87a;animation:lsSpin 0.8s linear infinite;"></div>
+  </div>
+</div>
+<div class="app-shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="logo-w"><span class="logo-v">Vyapaar</span><span class="logo-o">OS</span></div>
+    <div class="logo-meta"><span class="logo-ver">v1.0</span><span class="plan-chip">PRO</span></div>
+  </div>
+  <nav style="flex:1;padding-bottom:8px;">
+    <div class="nav-sec">
+      <div class="nav-lbl">Main</div>
+      <div class="ni active" onclick="goPage('dashboard',this)"><span class="ni-icon">⬡</span><span class="ni-txt">Dashboard</span></div>
+      <div class="ni" onclick="goPage('billing',this)"><span class="ni-icon">🧾</span><span class="ni-txt">Billing</span><span class="ni-badge">NEW</span></div>
+      <div class="ni" onclick="goPage('khata',this)"><span class="ni-icon">📒</span><span class="ni-txt">Digital Khata</span></div>
+      <div class="ni" onclick="goPage('inventory',this)"><span class="ni-icon">📦</span><span class="ni-txt">Inventory</span></div>
+      <div class="ni" onclick="goPage('suppliers',this)"><span class="ni-icon">&#127981;</span><span class="ni-txt">Suppliers</span></div>
+      <div class="pur-sec" id="pur-sec-order">
+        <div class="so-layout">
+          <div class="so-card">
+            <div class="so-head">Order Builder</div>
+            <div class="fg2">
+              <div class="fg">
+                <label class="flbl">Supplier</label>
+                <select class="fsel" id="so-supplier"></select>
+              </div>
+              <div class="fg">
+                <label class="flbl">Expected Date</label>
+                <input class="fi" type="date" id="so-date">
+              </div>
+            </div>
+            <div class="fdiv" style="margin:10px 0 12px;"></div>
+            <div class="so-lines" id="so-lines"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn btn-s btn-sm" onclick="addSupplierOrderLine()">+ Add Item</button>
+              <button class="btn btn-d btn-sm" onclick="clearSupplierOrderLines()">Clear</button>
+            </div>
+          </div>
+          <div class="so-card">
+            <div class="so-head">Order Summary</div>
+            <div class="sumrows">
+              <div class="srow"><span>Total Items</span><span id="so-count">0</span></div>
+              <div class="srow"><span>Estimated Amount</span><span id="so-total">₹0.00</span></div>
+              <div class="srow"><span>Status</span><span id="so-status">Draft</span></div>
+            </div>
+            <div class="fg" style="margin-top:12px;">
+              <label class="flbl">Notes</label>
+              <input class="fi" id="so-note" placeholder="Delivery note, urgency, etc.">
+            </div>
+            <div style="margin-top:12px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-wa" style="flex:1;justify-content:center;" onclick="sendSupplierOrderWhatsApp()">💬 Send Order on WhatsApp</button>
+                <button class="btn btn-s" style="flex:1;justify-content:center;" onclick="downloadSupplierOrderPdf()">🖨 Download PDF</button>
+              </div>
+            </div>
+            <div class="soft-card" style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;">
+              This sends a ready order text to supplier WhatsApp number.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Finance</div>
+      <div class="ni" onclick="goPage('registers',this)"><span class="ni-icon">&#128203;</span><span class="ni-txt">Registers</span></div>
+      <div class="ni" onclick="goPage('expenses',this)"><span class="ni-icon">💸</span><span class="ni-txt">Expenses</span></div>
+      <div class="ni" onclick="goPage('quotation',this)"><span class="ni-icon">📋</span><span class="ni-txt">Quotation</span></div>
+      <div class="ni" onclick="goPage('reports',this)"><span class="ni-icon">📈</span><span class="ni-txt">Reports</span></div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">Management</div>
+      <div class="ni" onclick="goPage('staff',this)"><span class="ni-icon">👥</span><span class="ni-txt">Staff</span></div>
+      <div class="ni" onclick="goPage('reminders',this)"><span class="ni-icon">🔔</span><span class="ni-txt">Reminders</span></div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-lbl">System</div>
+      <div class="ni" onclick="goPage('settings',this)"><span class="ni-icon">⚙</span><span class="ni-txt">Settings</span></div>
+    </div>
+  </nav>
+  <div class="sb-foot" style="display:flex;flex-direction:column;gap:8px;">
+    <div class="shop-pill" onclick="goPage('settings',findNavItem('settings'))">
+      <div class="sp-av" id="sp-av">M</div>
+      <div style="min-width:0;flex:1;">
+        <div class="sp-name" id="sp-name">My Shop</div>
+        <div class="sp-st"><div class="pulse"></div>Pro · Active</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <button class="menu-btn" type="button" onclick="toggleSidebar()" aria-label="Toggle navigation">☰</button>
+    <button class="tb-nav-btn" type="button" id="tb-back-btn" onclick="goBackPage()" aria-label="Go to previous page" title="Back" disabled>←</button>
+    <div>
+      <div class="tb-title" id="tb-title">Dashboard</div>
+      <div class="tb-crumb" id="tb-crumb">VYAPAAROS // OVERVIEW</div>
+    </div>
+    <button class="tb-bell" type="button" onclick="openShortcuts()" title="Keyboard Shortcuts" aria-label="Keyboard Shortcuts" style="font-size:15px;font-weight:800;font-family:monospace;letter-spacing:0;">⌨</button>
+    <div class="tb-theme" aria-label="Theme switcher">
+      <button class="tb-theme-btn" type="button" id="theme-dark-btn" onclick="setTheme('dark')" title="Dark mode" aria-label="Dark mode">☾</button>
+      <button class="tb-theme-btn active" type="button" id="theme-light-btn" onclick="setTheme('light')" title="Light mode" aria-label="Light mode">☀</button>
+    </div>
+    <div class="tb-date" id="tb-date">--</div>
+  </header>
+
+  <div class="pc">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="quick-grid" id="onboarding-cards">
+        <div class="qcard">
+          <div class="qeyebrow">Get Started</div>
+          <div class="qtitle">Set up your shop profile</div>
+          <div class="qcopy">Add your business name, GSTIN, footer, and contact details before sharing the first bill.</div>
+          <div class="qactions"><button class="btn btn-p btn-sm" onclick="goPage('settings',findNavItem('settings'))">Open Settings</button></div>
+        </div>
+        <div class="qcard">
+          <div class="qeyebrow">Billing Flow</div>
+          <div class="qtitle">Create your first invoice</div>
+          <div class="qcopy">Jump straight into GST or non-GST billing and start building out the real sales flow.</div>
+          <div class="qactions"><button class="btn btn-p btn-sm" onclick="goPage('billing',document.querySelectorAll('.ni')[1])">New Bill</button></div>
+        </div>
+        <div class="qcard">
+          <div class="qeyebrow">Khata</div>
+          <div class="qtitle">Track credit customers</div>
+          <div class="qcopy">Add a customer, record dues and payments, and send reminders from one place.</div>
+          <div class="qactions"><button class="btn btn-s btn-sm" onclick="goPage('khata',document.querySelectorAll('.ni')[2]);openKCustMod();">Add Customer</button></div>
+        </div>
+        <div class="qcard">
+          <div class="qeyebrow">Data Safety</div>
+          <div class="qtitle">Protect your business records</div>
+          <div class="qcopy">Keep your backup file clean and manage real business data from one place without any sample records mixed in.</div>
+          <div class="qactions">
+            <button class="btn btn-s btn-sm" onclick="openBackupSettings()">Open Backup</button>
+            <button class="btn btn-d btn-sm" onclick="goPage('inventory',findNavItem('inventory'));openItemMod();">Add Item</button>
+          </div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Today Sales</div><div class="sc-ico">💰</div></div><div class="sc-val" id="d-sales">₹0</div><div class="sc-sub">0 bills today</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Avg Bill Value</div><div class="sc-ico">📊</div></div><div class="sc-val" id="d-avgbill">₹0</div><div class="sc-sub" id="d-avgbill-sub">No bills today</div><div class="sc-bar"></div></div>
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Month Exp.</div><div class="sc-ico">📉</div></div><div class="sc-val" id="d-exp">₹0</div><div class="sc-sub" id="d-exp-sub">Current month spend</div><div class="sc-bar"></div></div>
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Total Bills</div><div class="sc-ico">🧾</div></div><div class="sc-val" id="d-bills">0</div><div class="sc-sub">All invoices</div><div class="sc-bar"></div></div>
+      </div>
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-head">
+            <div><div class="chart-title">Sales Trend</div><div class="chart-sub">Last 14 days — sales vs expenses</div></div>
+            <div style="display:flex;gap:12px;align-items:center;flex-shrink:0;">
+              <span class="chart-leg-dot" style="background:#1696d2;"></span><span class="chart-leg-lbl">Sales</span>
+              <span class="chart-leg-dot" style="background:#ff9f43;"></span><span class="chart-leg-lbl">Expenses</span>
+            </div>
+          </div>
+          <div class="chart-body chart-tip-wrap">
+            <canvas id="dash-sales-chart" class="chart-canvas" width="720" height="260"></canvas>
+            <div class="chart-tip" id="dash-sales-tip"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="soft-card">
+            <div class="mini-note">Overview</div>
+            <div id="dash-summary" class="cat-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="page-billing">
+      <div class="tabs">
+        <button class="tab active" onclick="goTab('bnew',this)">➕ New Bill</button>
+        <button class="tab" onclick="goTab('bhist',this)">📋 History</button>
+        <button class="tab" onclick="goTab('bitems',this)">📦 Item Master</button>
+      </div>
+      <!-- NEW BILL -->
+      <div class="bsec active" id="bnew">
+        <!-- Bill Type Toggle -->
+        <div class="nb-topbar">
+          <div class="btype">
+            <button class="btbtn active" id="btn-gst" onclick="setBType('gst',this)">🧾 GST Bill</button>
+            <button class="btbtn" id="btn-nongst" onclick="setBType('nongst',this)">📄 Non-GST Bill</button>
+          </div>
+          <div class="nb-meta">
+            <div class="nb-meta-pill">
+              <span class="nb-meta-lbl">Bill No.</span>
+              <input class="fi nb-meta-input" id="b-no" readonly style="color:var(--accent);font-family:monospace;font-weight:700;">
+            </div>
+            <div class="nb-meta-pill">
+              <span class="nb-meta-lbl">Date</span>
+              <input class="fi nb-meta-input" type="date" id="b-dt">
+            </div>
+            <div class="nb-meta-pill">
+              <span class="nb-meta-lbl">Payment</span>
+              <select class="fsel nb-meta-input" id="b-pay" onchange="recalc()">
+                <option value="cash">💵 Cash</option>
+                <option value="upi">📱 UPI / GPay</option>
+                <option value="card">💳 Card</option>
+                <option value="credit">📒 Credit (Khata)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CUSTOMER DETAILS ─────────────────── -->
+        <div class="nb-card" id="nb-customer">
+          <div class="nb-cust-main-row">
+            <div class="nb-field" style="flex:1;min-width:200px;">
+              <label class="nb-lbl">Customer Name</label>
+              <div id="b-cname-wrap" style="position:relative;">
+                <input class="fi" id="b-cn" placeholder="Walk-in Customer" autocomplete="off" oninput="debouncedRenderBillingCustomerSuggestions(this.value)" onfocus="renderBillingCustomerSuggestions(this.value)" onkeydown="if(event.key==='Enter'){document.getElementById('b-cp').focus();}">
+                <input type="hidden" id="b-kid">
+                <div class="idd" id="b-cdd"></div>
+              </div>
+            </div>
+            <button type="button" class="nb-more-btn" id="nb-more-toggle" onclick="toggleBillMoreDetails()">
+              <span id="nb-more-icon">▸</span> More Details
+            </button>
+          </div>
+
+          <!-- Expanded details — shown for GST or when toggled in Non-GST -->
+          <div class="nb-cust-extra" id="nb-cust-extra" style="display:none;margin-top:14px;">
+            <div class="nb-cust-grid">
+              <div class="nb-field">
+                <label class="nb-lbl">Phone</label>
+                <input class="fi" id="b-cp" placeholder="+91 98765 43210" onkeydown="if(event.key==='Enter'){document.getElementById('b-ca').focus();}">
+              </div>
+              <div class="nb-field">
+                <label class="nb-lbl">Address <span style="color:var(--muted);font-size:10px;">(optional)</span></label>
+                <input class="fi" id="b-ca" placeholder="Shop / Area" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('b-ct').focus();}">
+              </div>
+              <div class="nb-field">
+                <label class="nb-lbl">Town / Area <span style="color:var(--muted);font-size:10px;">(optional)</span></label>
+                <input class="fi" id="b-ct" placeholder="City or area" onkeydown="if(event.key==='Enter'){event.preventDefault();var gstField=document.getElementById('gst-cgstin');if(gstField&&gstField.style.display!=='none'){document.getElementById('b-cg').focus();}else{document.getElementById('i-srch').focus();}}">
+              </div>
+              <div class="nb-field" id="gst-cgstin">
+                <label class="nb-lbl">Customer GSTIN <span style="color:var(--muted);font-size:10px;">(optional)</span></label>
+                <input class="fi up" id="b-cg" placeholder="Customer GST No." onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('i-srch').focus();}">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── ITEMS TABLE ──────────────────────── -->
+        <div class="nb-card" id="nb-items-section">
+          <div class="nb-card-label">Items</div>
+
+          <!-- Full-width item entry row -->
+          <div class="nb-item-entry">
+            <div class="nb-ie-search">
+              <label class="nb-lbl">Search Item</label>
+              <div style="position:relative;">
+                <input class="fi" id="i-srch" placeholder="Type item name..." autocomplete="off" oninput="debouncedBillSearch(this.value)" onkeydown="handleBillItemKey(event)">
+                <div class="idd" id="i-dd"></div>
+              </div>
+            </div>
+            <div class="nb-ie-qty">
+              <label class="nb-lbl">Qty</label>
+              <input class="fi" type="number" id="i-qty" value="1" min="1" onkeydown="handleBillItemKey(event)">
+            </div>
+            <div class="nb-ie-rate">
+              <label class="nb-lbl">Rate ₹</label>
+              <input class="fi" type="number" id="i-rate" placeholder="0" onkeydown="handleBillItemKey(event)">
+            </div>
+            <div class="nb-ie-gst" id="i-gst-wrap">
+              <label class="nb-lbl">GST %</label>
+              <select class="fsel" id="i-gst">
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18" selected>18%</option>
+                <option value="28">28%</option>
+              </select>
+            </div>
+            <div class="nb-ie-disc">
+              <label class="nb-lbl">Disc %</label>
+              <input class="fi" type="number" id="i-disc" placeholder="0" min="0" max="100" onkeydown="handleBillItemKey(event)">
+            </div>
+            <div class="nb-ie-add">
+              <button class="btn btn-p nb-add-btn" onclick="addItem()">+ Add Item</button>
+            </div>
+          </div>
+          <div class="bill-hint" id="bill-item-hint"></div>
+          <div style="margin-top:4px;font-family:monospace;font-size:9px;color:var(--muted);letter-spacing:0.5px;display:flex;gap:12px;align-items:center;">
+            <span style="color:var(--accent);opacity:0.7;">&#8679;&#8681; Navigate</span>
+            <span>&#8629; Select</span>
+            <span>Esc Close</span>
+          </div>
+
+          <!-- Items Table -->
+          <div class="nb-table-wrap">
+            <table class="nb-table">
+              <thead>
+                <tr>
+                  <th class="nb-th-sn">#</th>
+                  <th class="nb-th-item">Item</th>
+                  <th class="nb-th-num">Qty</th>
+                  <th class="nb-th-num">Rate</th>
+                  <th class="nb-th-num" id="th-gst">GST%</th>
+                  <th class="nb-th-num" id="th-gst-amt">GST Amt</th>
+                  <th class="nb-th-num">Disc%</th>
+                  <th class="nb-th-num">Amount</th>
+                  <th class="nb-th-act"></th>
+                </tr>
+              </thead>
+              <tbody id="bit-body">
+                <tr><td colspan="8" class="nb-empty">Start adding items above — search by name or scan barcode</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── TOTALS + ACTIONS ─────────────────── -->
+        <div class="nb-card nb-bottom">
+          <div class="nb-totals-actions">
+
+            <!-- Totals -->
+            <div class="nb-totals">
+              <div class="nb-tot-row"><span>Subtotal</span><span id="s-sub">₹0.00</span></div>
+              <div class="nb-tot-row" id="s-gst-row"><span>GST</span><span id="s-gst">₹0.00</span></div>
+              <div class="nb-tot-row">
+                <span>Bill Discount</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input class="fi nb-disc-inp" type="number" id="b-disc" placeholder="0" min="0" oninput="recalc()">
+                  <span style="color:var(--muted);font-size:11px;">%</span>
+                </div>
+              </div>
+              <div class="nb-tot-row" id="s-disc-row" style="display:none;"><span>Discount Amt</span><span id="s-disc" style="color:var(--red);">-₹0.00</span></div>
+              <div class="nb-tot-grand">
+                <span>TOTAL</span>
+                <span id="s-total">₹0.00</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="nb-actions">
+              <div class="nb-status-row">
+                <div class="nb-stat-chip"><span class="nb-stat-lbl">GST</span><span class="nb-stat-val" id="bill-mode-badge">GST</span></div>
+                <div class="nb-stat-chip"><span class="nb-stat-lbl">Payment</span><span class="nb-stat-val" id="bill-pay-badge">Cash</span></div>
+                <div class="nb-stat-chip"><span class="nb-stat-lbl">Items</span><span class="nb-stat-val" id="bill-item-count">0</span></div>
+              </div>
+              <div class="nb-save-row">
+                <button class="btn btn-p nb-save-main" id="bill-save-btn" onclick="saveBill()">💾 Save Bill</button>
+                <button class="btn nb-save-print" onclick="saveAndPrint()">💾🖨 Save &amp; Print</button>
+                <button class="btn btn-wa nb-wa-icon-btn" onclick="waBill()" title="Share on WhatsApp" aria-label="Share on WhatsApp">💬</button>
+              </div>
+              <div class="fg" style="margin-top:4px;"><label class="flbl">Note (optional)</label><input class="fi" id="b-note" placeholder="Any note..."></div>
+              <button class="btn btn-d nb-clear-btn" onclick="clearBill()" style="opacity:0.7;">🗑 New Bill</button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+      <!-- HISTORY -->
+      <div class="bsec" id="bhist">
+        <div class="toolbar">
+          <input class="fi" id="h-srch" placeholder="🔍 Search bills..." style="max-width:300px;" oninput="debouncedRenderHist()">
+          <input class="fi" type="date" id="h-from" style="width:170px;" onchange="renderHist()">
+          <input class="fi" type="date" id="h-to" style="width:170px;" onchange="renderHist()">
+          <select class="fsel" id="h-flt" style="width:150px;" onchange="renderHist()"><option value="all">All Bills</option><option value="gst">GST Bills</option><option value="nongst">Non-GST Bills</option></select>
+        </div>
+        <div class="tb-wrap"><table class="dtb"><thead><tr><th>Bill No.</th><th>Date</th><th>Customer</th><th>Type</th><th>Items</th><th>Total</th><th>Payment</th><th>Actions</th></tr></thead><tbody id="h-body"></tbody></table></div>
+      </div>
+      <!-- ITEM MASTER -->
+      <div class="bsec" id="bitems">
+        <div class="toolbar">
+          <input class="fi" id="im-srch" placeholder="🔍 Search items..." style="max-width:280px;" oninput="debouncedRenderItems()">
+          <button class="btn btn-p" style="margin-left:auto;" onclick="openItemMod()">+ Add Item</button>
+        </div>
+        <div class="tb-wrap"><table class="dtb"><thead><tr><th>#</th><th>Item Name</th><th>Unit</th><th>Rate ₹</th><th>GST %</th><th>Actions</th></tr></thead><tbody id="im-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- KHATA -->
+    <div class="page" id="page-khata">
+      <div class="tabs">
+        <button class="tab active" onclick="goKTab('kcust',this)">📕 Debtors</button>
+        <button class="tab" onclick="goKTab('kcred',this)">📗 You Owe</button>
+        <button class="tab" onclick="goKTab('kled',this)">📒 Ledger</button>
+        <button class="tab" onclick="goKTab('ksum',this)">📊 Summary</button>
+      </div>
+      <!-- DEBTORS -->
+      <div class="ksec active" id="kcust">
+        <div class="toolbar">
+          <input class="fi" id="kc-srch" placeholder="🔍 Search customers..." style="max-width:280px;" oninput="debouncedRenderKCusts()">
+          <button class="btn btn-s" onclick="triggerKhataImport('debtor')">Import Excel</button>
+          <button class="btn btn-p" style="margin-left:auto;" onclick="openKCustMod('debtor')">+ Add Debtor</button>
+        </div>
+        <div class="soft-card" style="margin-bottom:12px;">
+          <div class="led-name" style="font-size:15px;">People who have to pay you</div>
+          <div class="led-ph">Open any debtor to add more udhar, collect payment, send reminder or share statement.</div>
+        </div>
+        <div class="kgrid" id="k-grid"></div>
+      </div>
+      <!-- CREDITORS -->
+      <div class="ksec" id="kcred">
+        <div class="toolbar">
+          <input class="fi" id="kcr-srch" placeholder="🔍 Search creditors..." style="max-width:280px;" oninput="debouncedRenderKCreditors()">
+          <button class="btn btn-s" onclick="triggerKhataImport('creditor')">Import Excel</button>
+          <button class="btn btn-p" style="margin-left:auto;" onclick="openKCustMod('creditor')">+ Add Creditor</button>
+        </div>
+        <div class="soft-card" style="margin-bottom:12px;">
+          <div class="led-name" style="font-size:15px;">People to whom you owe / advance paid</div>
+          <div class="led-ph">These are customers with credit balance or advance. Open ledger if you need details.</div>
+        </div>
+        <div class="kgrid" id="kcred-grid"></div>
+      </div>
+      <!-- LEDGER -->
+      <div class="ksec" id="kled">
+        <div class="kh-pane">
+          <div class="kh-pane-body">
+            <div class="kh-hero">
+              <div><div class="led-name" id="led-name">— Select a customer —</div><div class="led-ph" id="led-ph"></div></div>
+              <div class="kh-balance"><div class="bal-chip" id="bal-chip"><span class="bal-lbl" id="bal-lbl">BALANCE</span><span class="bal-val" id="bal-val">₹0</span></div></div>
+            </div>
+            <div class="kh-actions">
+            <button class="btn btn-p btn-sm" id="kh-led-primary" onclick="openEntryMod('credit')">+ Udhar</button>
+            <button class="btn btn-s btn-sm" id="kh-led-secondary" onclick="openEntryMod('debit')">+ Payment</button>
+            <button class="btn btn-s btn-sm" onclick="dlStmt()">⬇ Statement</button>
+            <button class="btn btn-wa btn-sm" onclick="waStmt()">💬 Share</button>
+            <button class="btn btn-s btn-sm" onclick="sendReminder()">🔔 Reminder</button>
+            </div>
+            <div class="tb-wrap" style="margin-top:14px;"><table class="dtb"><thead><tr><th>Date</th><th>Description</th><th id="led-col-credit">Udhar</th><th id="led-col-debit">Payment</th><th>Balance</th></tr></thead><tbody id="led-body"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OTHER PAGES -->
+    <div class="page" id="page-inventory">
+      <div class="inv-grid">
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Stock Items</div><div class="sc-ico">📦</div></div><div class="sc-val" id="inv-units">0</div><div class="sc-sub">Total items in inventory</div><div class="sc-bar"></div></div>
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Stock Value</div><div class="sc-ico">₹</div></div><div class="sc-val" id="inv-value">₹0</div><div class="sc-sub">Based on purchase cost</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Low Stock</div><div class="sc-ico">⚠</div></div><div class="sc-val" id="inv-low">0</div><div class="sc-sub">Needs refill soon</div><div class="sc-bar"></div></div>
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Out Of Stock</div><div class="sc-ico">⛔</div></div><div class="sc-val" id="inv-out">0</div><div class="sc-sub">Unavailable for sale</div><div class="sc-bar"></div></div>
+      </div>
+      <div class="toolbar">
+        <input class="fi" id="inv-srch" placeholder="🔍 Search stock, SKU, unit..." style="max-width:320px;" oninput="debouncedRenderInventory()">
+        <select class="fsel" id="inv-flt" style="width:180px;" onchange="renderInventory()">
+          <option value="all">All items</option>
+          <option value="low">Low stock only</option>
+          <option value="out">Out of stock only</option>
+          <option value="healthy">Healthy stock</option>
+        </select>
+        <button class="btn btn-s" onclick="goPage('billing',document.querySelectorAll('.ni')[1]);goTab('bitems',document.querySelector('#page-billing .tab:last-child'))">Open Item Master</button>
+        <button class="btn btn-s inv-action-btn" onclick="openInventoryReturnMod('sales')">Sales Return</button>
+        <button class="btn btn-s inv-action-btn" onclick="openInventoryReturnMod('purchase')">Purchase Return</button>
+        <button class="btn btn-p inv-action-btn inv-add-btn" style="margin-left:auto;" onclick="openItemMod()">+ Add Inventory Item</button>
+      </div>
+      <div class="tb-wrap">
+        <table class="dtb">
+          <thead>
+            <tr><th>Item</th><th>SKU</th><th>Unit</th><th>In Stock</th><th>Min Stock</th><th>Sell Rate</th><th>Cost</th><th>Value</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="inv-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="page" id="page-expenses">
+      <div class="toolbar" style="margin-bottom:16px;">
+        <div>
+          <div style="font-family:sans-serif;font-weight:700;font-size:18px;color:var(--text);">Expense Tracker</div>
+          <div style="font-family:monospace;font-size:10px;color:var(--muted);margin-top:2px;">Track every rupee spent — daily, weekly, monthly</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;">
+          <button class="btn btn-s" onclick="openExpMod('daily')">☕ Quick Daily</button>
+          <button class="btn btn-p" onclick="openExpMod()">+ Add Expense</button>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">This Month</div><div class="sc-ico">💸</div></div><div class="sc-val" id="ex-month">₹0</div><div class="sc-sub" id="ex-month-sub">0 entries this month</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Today Spent</div><div class="sc-ico">📅</div></div><div class="sc-val" id="ex-today">₹0</div><div class="sc-sub">Daily expense tracker</div><div class="sc-bar"></div></div>
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Average / Day</div><div class="sc-ico">📊</div></div><div class="sc-val" id="ex-avg">₹0</div><div class="sc-sub">For current month</div><div class="sc-bar"></div></div>
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Top Category</div><div class="sc-ico">🏷</div></div><div class="sc-val" id="ex-top-cat">-</div><div class="sc-sub" id="ex-top-cat-sub">No expenses yet</div><div class="sc-bar"></div></div>
+      </div>
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-head">
+          <div><div class="chart-title">Expense Trend</div><div class="chart-sub">Daily spend this month + cumulative total</div></div>
+          <div style="display:flex;gap:12px;align-items:center;flex-shrink:0;">
+            <span class="chart-leg-dot" style="background:#ff4d4d;"></span><span class="chart-leg-lbl">Cumulative</span>
+            <span class="chart-leg-dot" style="background:#ff9f43;"></span><span class="chart-leg-lbl">Daily</span>
+          </div>
+        </div>
+        <div class="chart-body chart-tip-wrap">
+          <canvas id="ex-line" class="chart-canvas" width="720" height="240"></canvas>
+          <div class="chart-tip" id="ex-line-tip"></div>
+        </div>
+      </div>
+      <div class="exp-grid">
+        <div class="exp-stack">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div><div class="chart-title">All Expenses</div><div class="chart-sub">Track, filter, and review every entry</div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input class="fi" id="ex-srch" placeholder="Search notes, category, vendor..." style="width:230px;" oninput="debouncedRenderExpenses()">
+                <select class="fsel" id="ex-flt" style="width:170px;" onchange="renderExpenses()">
+                  <option value="all">All categories</option>
+                  <option value="daily">Daily only</option>
+                  <option value="inventory">Inventory</option>
+                  <option value="rent">Rent</option>
+                  <option value="salary">Salary</option>
+                  <option value="utilities">Utilities</option>
+                  <option value="transport">Transport</option>
+                  <option value="marketing">Marketing</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-body" style="padding-top:0;">
+              <div class="tb-wrap" style="border:none;border-radius:0;">
+                <table class="dtb">
+                  <thead><tr><th>Date</th><th>Title</th><th>Category</th><th>Vendor</th><th>Mode</th><th>Amount</th><th>Actions</th></tr></thead>
+                  <tbody id="ex-body"></tbody>
+                  <tfoot id="ex-foot" style="display:none;"><tr style="background:var(--surface);"><td colspan="5" style="padding:10px 13px;font-family:monospace;font-size:10px;letter-spacing:1px;color:var(--muted);">FILTERED TOTAL</td><td style="padding:10px 13px;font-family:sans-serif;font-weight:700;color:var(--red);" id="ex-filtered-total">₹0.00</td><td></td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="exp-stack">
+          <div class="daily-box">
+            <div class="mini-note">Daily Expense</div>
+            <div class="daily-value" id="ex-daily-box">₹0</div>
+            <div class="inv-sub" id="ex-daily-box-sub">For today</div>
+
+          </div>
+          <div class="chart-card">
+            <div class="chart-head">
+              <div><div class="chart-title">Category Breakdown</div><div class="chart-sub">Where the money is going</div></div>
+            </div>
+            <div class="chart-body">
+              <div class="chart-tip-wrap"><canvas id="ex-donut" class="chart-canvas" width="420" height="260"></canvas><div class="chart-tip" id="ex-donut-tip"></div></div>
+              <div id="ex-cat-list" class="cat-list" style="margin-top:14px;"></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head">
+              <div><div class="chart-title">Daily Expense Log</div><div class="chart-sub">One-day focused tracking</div></div>
+            </div>
+            <div class="chart-body">
+              <div class="toolbar" style="margin-bottom:10px;">
+                <input class="fi" type="date" id="ex-day" onchange="renderDailyExpenses()">
+                <button class="btn btn-s btn-sm" onclick="renderDailyExpenses()">Refresh</button>
+              </div>
+              <div class="tb-wrap" style="border:none;">
+                <table class="dtb">
+                  <thead><tr><th>Time</th><th>Title</th><th>Category</th><th>Amount</th></tr></thead>
+                  <tbody id="ex-day-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-quotation">
+      <div class="stat-row">
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Total Quotes</div><div class="sc-ico">📋</div></div><div class="sc-val" id="q-total">0</div><div class="sc-sub">All generated</div><div class="sc-bar"></div></div>
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">This Month</div><div class="sc-ico">🗓</div></div><div class="sc-val" id="q-month">0</div><div class="sc-sub">Created this month</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Quoted Value</div><div class="sc-ico">₹</div></div><div class="sc-val" id="q-value">₹0</div><div class="sc-sub">Visible pipeline</div><div class="sc-bar"></div></div>
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Recent Customer</div><div class="sc-ico">👤</div></div><div class="sc-val" id="q-latest">-</div><div class="sc-sub" id="q-latest-sub">No quotations yet</div><div class="sc-bar"></div></div>
+      </div>
+      <div class="tabs qtabs">
+        <button class="qtab active" id="q-tab-new" onclick="goQTab('qnew',this)">➕ Quotation</button>
+        <button class="qtab" id="q-tab-hist" onclick="goQTab('qhist',this)">📚 History</button>
+      </div>
+      <div class="qsec active" id="qnew">
+        <div class="nb-topbar">
+          <div class="nb-meta">
+            <div class="nb-meta-pill">
+              <span class="nb-meta-lbl">Quotation No.</span>
+              <input class="fi nb-meta-input" id="q-no" readonly style="color:var(--accent);font-family:monospace;font-weight:700;">
+            </div>
+            <div class="nb-meta-pill">
+              <span class="nb-meta-lbl">Date</span>
+              <input class="fi nb-meta-input" type="date" id="q-date">
+            </div>
+          </div>
+        </div>
+
+        <div class="nb-card">
+          <div class="nb-cust-grid">
+            <div class="nb-field">
+              <label class="nb-lbl">Customer Name</label>
+              <input class="fi" id="q-cn" placeholder="Customer or company name" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('q-cp').focus();}">
+            </div>
+            <div class="nb-field">
+              <label class="nb-lbl">Phone</label>
+              <input class="fi" id="q-cp" placeholder="+91 98765 43210" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('q-addr').focus();}">
+            </div>
+            <div class="nb-field">
+              <label class="nb-lbl">Address</label>
+              <input class="fi" id="q-addr" placeholder="Optional address" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('q-note').focus();}">
+            </div>
+            <div class="nb-field">
+              <label class="nb-lbl">GST No. <span style="color:var(--muted);font-size:10px;">(optional)</span></label>
+              <input class="fi up" id="q-gstin" placeholder="Customer GSTIN">
+            </div>
+          </div>
+          <div class="fg" style="margin-top:12px;margin-bottom:0;">
+            <label class="nb-lbl">Terms / Notes</label>
+            <input class="fi" id="q-note" placeholder="Validity, delivery, payment terms..." onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('q-srch').focus();}">
+          </div>
+        </div>
+
+        <div class="nb-card">
+          <div class="nb-card-label">Items</div>
+          <div class="nb-item-entry">
+            <div class="nb-ie-search">
+              <label class="nb-lbl">Search Item</label>
+              <div style="position:relative;">
+                <input class="fi" id="q-srch" placeholder="Type item name..." autocomplete="off" oninput="debouncedSearchQItems(this.value)" onfocus="searchQItems(this.value)" onkeydown="handleQItemKey(event)">
+                <div class="idd" id="q-dd"></div>
+              </div>
+            </div>
+            <div class="nb-ie-qty">
+              <label class="nb-lbl">Qty</label>
+              <input class="fi" type="number" id="q-qty" value="1" min="1" onkeydown="handleQItemKey(event)">
+            </div>
+            <div class="nb-ie-rate">
+              <label class="nb-lbl">Rate ₹</label>
+              <input class="fi" type="number" id="q-rate" placeholder="0" onkeydown="handleQItemKey(event)">
+            </div>
+            <div class="nb-ie-gst"></div>
+            <div class="nb-ie-disc"></div>
+            <div class="nb-ie-add">
+              <button class="btn btn-p nb-add-btn" onclick="addQItem()">+ Add Item</button>
+            </div>
+          </div>
+          <div class="nb-table-wrap">
+            <table class="nb-table">
+              <thead><tr><th class="nb-th-sn">#</th><th class="nb-th-item">Item</th><th class="nb-th-num">Qty</th><th class="nb-th-num">Rate</th><th class="nb-th-num">Amount</th><th class="nb-th-act"></th></tr></thead>
+              <tbody id="q-body"><tr><td colspan="6" class="nb-empty">NO ITEMS ADDED YET</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="nb-card nb-bottom">
+          <div class="nb-totals-actions">
+            <div class="nb-totals">
+              <div class="nb-tot-row"><span>Subtotal</span><span id="q-sub">₹0.00</span></div>
+              <div class="nb-tot-row">
+                <span>Discount</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <input class="fi nb-disc-inp" type="number" id="q-disc" placeholder="0" min="0" oninput="recalcQuote()">
+                  <span style="color:var(--muted);font-size:11px;">%</span>
+                </div>
+              </div>
+              <div class="nb-tot-row" id="q-disc-row" style="display:none;"><span>Discount Amt</span><span id="q-disc-amt" style="color:var(--red)">-₹0.00</span></div>
+              <div class="nb-tot-grand"><span>Total</span><span id="q-total-amt">₹0.00</span></div>
+            </div>
+            <div class="nb-actions">
+              <button class="btn btn-p nb-save-main" onclick="saveQuotation()">💾 Save Quotation</button>
+              <button class="btn nb-save-print" onclick="printQuotation()">🖨 Print Quotation</button>
+              <button class="btn btn-wa nb-wa-btn" onclick="waQuotation()">💬 Share on WhatsApp</button>
+              <button class="btn btn-d nb-clear-btn" onclick="clearQuotation()">🗑 Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="qsec" id="qhist">
+        <div class="toolbar">
+          <input class="fi" id="qh-srch" placeholder="🔍 Search quotations..." style="max-width:300px;" oninput="debouncedRenderQuotations()">
+        </div>
+        <div class="tb-wrap">
+          <table class="dtb">
+            <thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody id="qh-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-reports"><div class="cs"><div class="cs-ring">📈</div><div class="cs-title">Reports</div><div class="cs-sub">// COMING SOON</div></div></div>
+    <div class="page" id="page-registers"><div class="cs"><div class="cs-ring">&#128203;</div><div class="cs-title">Registers</div><div class="cs-sub">// LOADING REGISTER WORKSPACE</div></div></div>
+    <div class="page" id="page-suppliers">
+      <!-- KPI stat row -->
+      <div class="stat-row">
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Suppliers</div><div class="sc-ico">🏭</div></div><div class="sc-val" id="sup-count">0</div><div class="sc-sub">Registered suppliers</div><div class="sc-bar"></div></div>
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">This Month</div><div class="sc-ico">📦</div></div><div class="sc-val" id="sup-purchases">₹0</div><div class="sc-sub">Purchase value</div><div class="sc-bar"></div></div>
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Outstanding</div><div class="sc-ico">⏳</div></div><div class="sc-val" id="sup-payable">₹0</div><div class="sc-sub">Unpaid to suppliers</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Last Purchase</div><div class="sc-ico">🕐</div></div><div class="sc-val" id="sup-last" style="font-size:16px;">—</div><div class="sc-sub" id="sup-last-sub">No purchase yet</div><div class="sc-bar"></div></div>
+      </div>
+      <!-- Tab bar + action buttons -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div class="pur-tabs">
+          <button class="pur-tab active" id="pur-tab-dir" onclick="goPurTab('pur-sec-dir',this)">🏭 Supplier Directory</button>
+          <button class="pur-tab" id="pur-tab-hist" onclick="goPurTab('pur-sec-hist',this)">📦 Supplier History</button>
+          <button class="pur-tab" id="pur-tab-order" onclick="goPurTab('pur-sec-order',this)">📲 Place Order</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-s" onclick="openPurchaseMod()">+ Add Purchase</button>
+          <button class="btn btn-p" onclick="openSupplierMod()">+ Add Supplier</button>
+        </div>
+      </div>
+      <!-- Supplier Directory Tab -->
+      <div class="pur-sec active" id="pur-sec-dir">
+        <div class="toolbar" style="margin-bottom:14px;">
+          <input class="fi" id="sup-srch" placeholder="🔍 Search supplier by name, city, phone..." style="max-width:320px;" oninput="debouncedRenderSuppliers()">
+        </div>
+        <div class="sup-grid" id="sup-body"></div>
+        <div class="bcard" style="margin-top:16px;">
+          <div class="bcard-h">📊 Supplier Insights</div>
+          <div class="bcard-b"><div id="sup-summary" class="cat-list"></div></div>
+        </div>
+      </div>
+      <!-- Supplier History Tab -->
+      <div class="pur-sec" id="pur-sec-hist">
+        <div class="toolbar" style="margin-bottom:14px;">
+          <input class="fi" id="pur-srch" placeholder="🔍 Search invoice, item, supplier..." style="max-width:300px;" oninput="debouncedRenderPurchases()">
+          <select class="fsel" id="pur-sup-flt" style="width:180px;" onchange="renderPurchases()"><option value="all">All Suppliers</option></select>
+        </div>
+        <div class="tb-wrap">
+          <table class="dtb">
+            <thead><tr><th>Date</th><th>Supplier</th><th>Invoice</th><th>Item</th><th>Total</th><th>Paid</th><th>Due / Action</th></tr></thead>
+            <tbody id="pur-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pur-sec" id="pur-sec-order">
+        <div class="so-layout">
+          <div class="so-card">
+            <div class="so-head">Order Builder</div>
+            <div class="fg2">
+              <div class="fg">
+                <label class="flbl">Supplier</label>
+                <select class="fsel" id="so-supplier"></select>
+              </div>
+              <div class="fg">
+                <label class="flbl">Expected Date</label>
+                <input class="fi" type="date" id="so-date">
+              </div>
+            </div>
+            <div class="fdiv" style="margin:10px 0 12px;"></div>
+            <div class="so-lines" id="so-lines"></div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn btn-s btn-sm" onclick="addSupplierOrderLine()">+ Add Item</button>
+              <button class="btn btn-d btn-sm" onclick="clearSupplierOrderLines()">Clear</button>
+            </div>
+          </div>
+          <div class="so-card">
+            <div class="so-head">Order Summary</div>
+            <div class="sumrows">
+              <div class="srow"><span>Total Items</span><span id="so-count">0</span></div>
+              <div class="srow"><span>Estimated Amount</span><span id="so-total">₹0.00</span></div>
+              <div class="srow"><span>Status</span><span id="so-status">Draft</span></div>
+            </div>
+            <div class="fg" style="margin-top:12px;">
+              <label class="flbl">Notes</label>
+              <input class="fi" id="so-note" placeholder="Delivery note, urgency, etc.">
+            </div>
+            <div style="margin-top:12px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-wa" style="flex:1;justify-content:center;" onclick="sendSupplierOrderWhatsApp()">💬 Send Order on WhatsApp</button>
+                <button class="btn btn-s" style="flex:1;justify-content:center;" onclick="downloadSupplierOrderPdf()">🖨 Download PDF</button>
+              </div>
+            </div>
+            <div class="soft-card" style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;">
+              This sends a ready order text to supplier WhatsApp number.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-staff">
+
+      <!-- STAT CARDS — same as other sections -->
+      <div class="stat-row">
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Team Size</div><div class="sc-ico">👥</div></div><div class="sc-val" id="st-count">0</div><div class="sc-sub">Active members</div><div class="sc-bar"></div></div>
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Present Today</div><div class="sc-ico">✅</div></div><div class="sc-val" id="st-present">0</div><div class="sc-sub">Attendance marked</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Monthly Payroll</div><div class="sc-ico">₹</div></div><div class="sc-val" id="st-payroll">₹0</div><div class="sc-sub">Active staff salary</div><div class="sc-bar"></div></div>
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Avg Attendance</div><div class="sc-ico">📈</div></div><div class="sc-val" id="st-att-rate">0%</div><div class="sc-sub">This month</div><div class="sc-bar"></div></div>
+      </div>
+
+      <!-- TABS + ADD BUTTON -->
+      <div class="staff-topbar">
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab active" id="st-tab-dir" onclick="goStaffTab('dir',this)">👤 Staff Directory</button>
+          <button class="tab" id="st-tab-att" onclick="goStaffTab('att',this)">🗓 Attendance</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-s btn-sm" onclick="openAdvanceMod(0)" id="st-advance-btn" style="display:none;">💰 Advance</button>
+          <button class="btn btn-s btn-sm" onclick="openSalarySlip(0)" id="st-slip-btn" style="display:none;">🖨 Salary Slip</button>
+          <button class="btn btn-p" onclick="openStaffMod()">+ Add Staff</button>
+        </div>
+      </div>
+
+      <!-- DIRECTORY PANEL -->
+      <div class="st-section active" id="st-sec-dir">
+        <div class="bcard">
+          <div class="bcard-h" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Staff Directory</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <label class="staff-inactive-toggle">
+                <input type="checkbox" id="st-show-inactive" onchange="renderStaff()">
+                <span>Show Inactive</span>
+              </label>
+              <input class="fi" id="st-srch" placeholder="Search name, role..." oninput="debouncedRenderStaff()" style="width:180px;">
+            </div>
+          </div>
+          <div class="bcard-b" style="padding:14px;">
+            <div class="staff-cards-grid" id="st-body-grid"></div>
+            <table class="dtb" style="display:none;"><tbody id="st-body"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE PANEL -->
+      <div class="st-section" id="st-sec-att">
+        <div class="bcard">
+          <div class="bcard-h" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>Attendance</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <input class="fi" type="date" id="st-date" onchange="renderAttendance()" style="width:160px;">
+              <button class="btn btn-s btn-sm" onclick="setTodayStaffDate()">Today</button>
+            </div>
+          </div>
+          <div class="bcard-b" style="padding:14px;">
+            <div id="st-att-cards"></div>
+            <table class="dtb" style="display:none;"><tbody id="st-att-body"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="page" id="page-reminders">
+      <!-- KPI row -->
+      <div class="stat-row">
+        <div class="sc g"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Total Debtors</div><div class="sc-ico">👥</div></div><div class="sc-val" id="rem-total">0</div><div class="sc-sub">With outstanding balance</div><div class="sc-bar"></div></div>
+        <div class="sc y"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Overdue 30+ Days</div><div class="sc-ico">⏰</div></div><div class="sc-val" id="rem-overdue">0</div><div class="sc-sub">Needs urgent follow-up</div><div class="sc-bar"></div></div>
+        <div class="sc r"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">Total Outstanding</div><div class="sc-ico">₹</div></div><div class="sc-val" id="rem-amount">₹0</div><div class="sc-sub">Collectable amount</div><div class="sc-bar"></div></div>
+        <div class="sc b"><div class="sc-glow"></div><div class="sc-top"><div class="sc-lbl">No Phone</div><div class="sc-ico">📵</div></div><div class="sc-val" id="rem-nophone">0</div><div class="sc-sub">Missing contact number</div><div class="sc-bar"></div></div>
+      </div>
+      <!-- Toolbar -->
+      <div class="toolbar" style="margin-bottom:16px;">
+        <input class="fi" id="rem-srch" placeholder="🔍 Search debtor name or phone..." style="max-width:280px;" oninput="debouncedRenderReminderPage()">
+        <select class="fsel" id="rem-flt" style="width:200px;" onchange="renderReminderPage()">
+          <option value="all">All Debtors</option>
+          <option value="overdue">Overdue 30+ Days</option>
+          <option value="week">Due 8–30 Days</option>
+          <option value="fresh">Fresh (≤7 Days)</option>
+          <option value="nophone">No Phone Number</option>
+        </select>
+        <button class="btn btn-p" style="margin-left:auto;" onclick="sendBulkReminders()">💬 Send All Overdue</button>
+        <button class="btn btn-s" onclick="renderReminderPage()">🔄 Refresh</button>
+      </div>
+      <!-- Main layout -->
+      <div class="two-col" style="align-items:start;">
+        <div class="stack">
+          <div class="bcard">
+            <div class="bcard-h" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>📋 Reminder Desk</span>
+              <span style="font-family:monospace;font-size:10px;color:var(--muted);" id="rem-count-badge">0 accounts</span>
+            </div>
+            <div class="bcard-b" style="padding-top:0;">
+              <div id="rem-cards-list" class="rem-cards-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="bcard">
+            <div class="bcard-h">🔥 Priority Collection</div>
+            <div class="bcard-b"><div id="rem-priority" class="cat-list"></div></div>
+          </div>
+          <div class="bcard">
+            <div class="bcard-h">✏️ Reminder Templates</div>
+            <div class="bcard-b">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="soft-card" style="font-size:12px;color:var(--t2);line-height:1.6;">
+                  <div style="font-family:monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px;">POLITE REMINDER</div>
+                  Namaste! Aapka Rs.{amount} baaki hai. Please aaj clear karein. 🙏 — {shop}
+                </div>
+                <div class="soft-card" style="font-size:12px;color:var(--t2);line-height:1.6;">
+                  <div style="font-family:monospace;font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px;">FIRM REMINDER</div>
+                  Dear {name}, your outstanding balance of Rs.{amount} is overdue. Kindly settle at earliest. — {shop}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bcard">
+            <div class="bcard-h">⚡ Quick Actions</div>
+            <div class="bcard-b">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn btn-p" style="width:100%;justify-content:center;" onclick="sendBulkReminders()">💬 Send All Overdue WhatsApp</button>
+                <button class="btn btn-s" style="width:100%;justify-content:center;" onclick="goPage('khata',document.querySelectorAll('.ni')[2])">📒 Open Digital Khata</button>
+                <button class="btn btn-s" style="width:100%;justify-content:center;" onclick="renderReminderPage()">🔄 Refresh List</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="s-layout">
+        <div class="s-tabs">
+          <div class="stab active" onclick="goStab('sshop',this)"><span>🏪</span> Shop Info</div>
+          <div class="stab" onclick="goStab('sbill',this)"><span>🧾</span> Billing</div>
+          <div class="stab" onclick="goStab('spref',this)"><span>⚙</span> Preferences</div>
+          <div class="stab" onclick="goStab('sqr',this)"><span>📱</span> QR Payment</div>
+          <div class="stab" onclick="goStab('sprev',this)"><span>👁</span> Bill Preview</div>
+          <div class="stab" onclick="goStab('sbackup',this)"><span>🔒</span> Backup</div>
+        </div>
+        <div class="s-panels">
+          <!-- SHOP INFO -->
+          <div class="s-panel active" id="sshop">
+            <div class="scard">
+              <div class="scard-hdr"><div class="scard-ico">🏪</div><div><div class="scard-title">Shop Information</div><div class="scard-desc">Shown on all bills & documents</div></div></div>
+              <div class="scard-body">
+                <div class="fg2">
+                  <div class="fg"><label class="flbl">Shop Name <span class="req">*</span></label><input class="fi" id="s-name" placeholder="e.g. Khandelwal Traders" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">Owner Name</label><input class="fi" id="s-owner" placeholder="e.g. Anay Khandelwal" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">Phone <span class="req">*</span></label><input class="fi" id="s-phone" placeholder="+91 98765 43210" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">Email <span style="font-size:8px;color:var(--muted)">(GST bills only)</span></label><input class="fi" type="email" id="s-email" placeholder="shop@email.com" oninput="livePrev()"></div>
+                </div>
+                <div class="fdiv"></div>
+                <div class="fg"><label class="flbl">Full Address <span class="req">*</span></label><input class="fi" id="s-addr" placeholder="Shop No., Street, Area" oninput="livePrev()"></div>
+                <div class="fg3" style="margin-top:12px;">
+                  <div class="fg"><label class="flbl">City</label><input class="fi" id="s-city" placeholder="City" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">State</label><input class="fi" id="s-state" placeholder="State" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">PIN Code</label><input class="fi" id="s-pin" placeholder="000000" oninput="livePrev()"></div>
+                </div>
+                <div class="fdiv"></div>
+                <div class="fg"><label class="flbl">GSTIN <span style="font-size:8px;color:var(--muted)">(15-digit)</span></label><input class="fi up" id="s-gstin" placeholder="23AAAAA0000A1Z5" maxlength="15" oninput="livePrev()"><span class="fhint">Leave blank if not registered</span></div>
+                <div class="fdiv"></div>
+                <div class="fg2">
+                  <div class="fg"><label class="flbl">Bank Name</label><input class="fi" id="s-bank-name" placeholder="e.g. State Bank of India" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">Account Holder Name</label><input class="fi" id="s-bank-holder" placeholder="e.g. Khandelwal Traders" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">Account Number</label><input class="fi" id="s-bank-account" placeholder="e.g. 123456789012" oninput="livePrev()"></div>
+                  <div class="fg"><label class="flbl">IFSC Code</label><input class="fi up" id="s-bank-ifsc" placeholder="e.g. SBIN0001234" oninput="livePrev()"></div>
+                </div>
+                <div class="btn-row"><button class="btn btn-p" onclick="saveSet()">💾 Save</button><button class="btn btn-s" onclick="goStab('sbill',document.querySelectorAll('.stab')[1])">Next →</button></div>
+              </div>
+            </div>
+          </div>
+          <!-- BILLING PREFS -->
+          <div class="s-panel" id="sbill">
+            <div class="scard">
+              <div class="scard-hdr"><div class="scard-ico">🧾</div><div><div class="scard-title">Billing Preferences</div><div class="scard-desc">Defaults for bill generation</div></div></div>
+              <div class="scard-body">
+                <div class="fg2">
+                  <div class="fg"><label class="flbl">Default Format</label><select class="fsel" id="s-fmt"><option value="a4">A4 Paper</option><option value="thermal">Thermal 80mm</option></select></div>
+                  <div class="fg"><label class="flbl">Default Bill Type</label><select class="fsel" id="s-btype"><option value="ask">Ask Every Time</option><option value="gst">GST Bill</option><option value="nongst">Non-GST Bill</option></select></div>
+                  <div class="fg"><label class="flbl">Starting GST Bill No.</label><input class="fi" type="number" id="s-gst-bno" value="1" min="1"><span class="fhint">Used only for GST bills</span></div>
+                  <div class="fg"><label class="flbl">Starting Non-GST Bill No.</label><input class="fi" type="number" id="s-nongst-bno" value="1" min="1"><span class="fhint">Used only for non-GST bills</span></div>
+                  <div class="fg"><label class="flbl">Default GST Rate</label><select class="fsel" id="s-grate"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+                </div>
+                <div class="fdiv"></div>
+                <div class="fg"><label class="flbl">Footer Message</label><input class="fi" id="s-foot" placeholder="Thank you! Visit Again" oninput="livePrev()"></div>
+                <div class="fg" style="margin-top:10px;"><label class="flbl">UPI / Payment Info</label><input class="fi" id="s-upi" placeholder="GPay: 9876543210@upi" oninput="livePrev()"></div>
+                <div class="btn-row"><button class="btn btn-p" onclick="saveSet()">💾 Save</button><button class="btn btn-s" onclick="goStab('spref',document.querySelectorAll('.stab')[2])">Next →</button></div>
+              </div>
+            </div>
+          </div>
+          <!-- PREFERENCES -->
+          <div class="s-panel" id="spref">
+            <div class="scard">
+              <div class="scard-hdr"><div class="scard-ico">⚙</div><div><div class="scard-title">App Preferences</div><div class="scard-desc">Customize VyapaarOS behaviour</div></div></div>
+              <div class="scard-body">
+                <div class="trow"><div><div class="ti-title">Show Email on GST Bills</div><div class="ti-desc">Email printed only on GST bills</div></div><label class="tsw"><input type="checkbox" id="t-email" checked><div class="ttrack"><div class="tthumb"></div></div></label></div>
+                <div class="trow"><div><div class="ti-title">Show GST Breakdown (CGST+SGST)</div><div class="ti-desc">Print CGST & SGST split on bill</div></div><label class="tsw"><input type="checkbox" id="t-gst" checked><div class="ttrack"><div class="tthumb"></div></div></label></div>
+                <div class="trow"><div><div class="ti-title">WhatsApp Share After Bill</div><div class="ti-desc">Prompt to share after saving</div></div><label class="tsw"><input type="checkbox" id="t-wa" checked><div class="ttrack"><div class="tthumb"></div></div></label></div>
+                <div class="trow"><div><div class="ti-title">Payment Reminders</div><div class="ti-desc">Alerts for overdue payments</div></div><label class="tsw"><input type="checkbox" id="t-rem" checked><div class="ttrack"><div class="tthumb"></div></div></label></div>
+                <div class="trow"><div><div class="ti-title">Low Stock Alerts</div><div class="ti-desc">Alert when stock falls low</div></div><label class="tsw"><input type="checkbox" id="t-stk" checked><div class="ttrack"><div class="tthumb"></div></div></label></div>
+                <div class="trow"><div><div class="ti-title">Lock Screen on Startup</div><div class="ti-desc">Require password to open app</div></div><label class="tsw"><input type="checkbox" id="t-lck" onchange="handleLockToggle(this)"><div class="ttrack"><div class="tthumb"></div></div></label></div>
+                <div id="lock-pin-info" style="display:none;margin-top:8px;padding:10px 14px;background:var(--ag);border:1px solid rgba(0,232,122,0.25);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div><span style="font-size:12px;color:var(--accent);font-weight:600;">🔐 Password is set</span><div style="font-size:10px;color:var(--muted);margin-top:2px;font-family:monospace;">App will ask password on next open</div></div>
+                  <button class="btn btn-s btn-sm" onclick="openPinSetup(true)">Change Password</button>
+                </div>
+                <div class="btn-row"><button class="btn btn-p" onclick="saveSet()">💾 Save</button><button class="btn btn-s" onclick="goStab('sprev',document.querySelectorAll('.stab')[3])">Preview →</button></div>
+              </div>
+            </div>
+          </div>
+          <!-- BILL PREVIEW -->
+          <div class="s-panel" id="sprev">
+            <div class="scard">
+              <div class="scard-hdr"><div class="scard-ico">👁</div><div><div class="scard-title">Bill Preview</div><div class="scard-desc">Live preview from your settings</div></div></div>
+              <div class="scard-body">
+                <div class="prev-wrap">
+                  <div class="prev-shell">
+                    <div class="prev-lbl">Thermal 80mm</div>
+                    <div class="bill-prev">
+                      <div class="bp-name" id="pv-name">MY SHOP</div>
+                      <div class="bp-det" id="pv-det">Address, City<br>Phone: +91 00000 00000</div>
+                      <div class="bp-row"><span>Bill No:</span><span>001</span></div>
+                      <div class="bp-row"><span>Date:</span><span id="pv-date">—</span></div>
+                      <div class="bp-row"><span>Customer:</span><span>Walk-in</span></div>
+                      <hr class="bp-dash">
+                      <div class="bp-row" style="font-weight:600;"><span>Item</span><span>Amt</span></div>
+                      <hr class="bp-dash">
+                      <div class="bp-row"><span>Sample Item x2</span><span>₹200</span></div>
+                      <div class="bp-row"><span>Another Item x1</span><span>₹250</span></div>
+                      <hr class="bp-dash">
+                      <div class="bp-row"><span>Subtotal</span><span>₹450</span></div>
+                      <div class="bp-row"><span>GST 18%</span><span>₹81</span></div>
+                      <hr class="bp-dash">
+                      <div class="bp-total"><span>TOTAL</span><span>₹531</span></div>
+                      <div class="bp-foot" id="pv-foot">Thank you! Visit Again</div>
+                      <div class="bp-foot" id="pv-bank" style="margin-top:8px;font-size:10px;color:var(--muted);white-space:pre-line;"></div>
+                    </div>
+                  </div>
+                  <div style="flex:1;">
+                    <div class="scard" style="background:var(--surface);">
+                      <div class="scard-body" style="padding:14px;">
+                        <div style="font-family:monospace;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;">SETUP CHECKLIST</div>
+                        <div id="chklist" style="display:flex;flex-direction:column;gap:7px;font-size:13px;"></div>
+                      </div>
+                    </div>
+                    <div class="btn-row" style="margin-top:14px;padding-top:0;border-top:none;">
+                      <button class="btn btn-p" onclick="saveSet()">💾 Save All</button>
+                      <button class="btn btn-d btn-sm" onclick="resetSet()">Reset</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QR PAYMENT -->
+          <div class="s-panel" id="sqr">
+            <div class="scard">
+              <div class="scard-hdr"><div class="scard-ico">📱</div><div><div class="scard-title">QR Code Payment</div><div class="scard-desc">Upload your UPI QR — prints on every bill for instant scan-to-pay</div></div></div>
+              <div class="scard-body">
+                <div style="display:grid;grid-template-columns:1fr 200px;gap:22px;align-items:start;">
+                  <div>
+                    <div class="fg">
+                      <label class="flbl">Upload QR Code Image</label>
+                      <div id="qr-dropzone" onclick="document.getElementById('qr-file-input').click()" style="border:2px dashed var(--border);border-radius:14px;padding:28px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface);">
+                        <div style="font-size:32px;margin-bottom:8px;">📱</div>
+                        <div style="font-weight:600;font-size:13px;color:var(--text);">Click to upload QR image</div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:4px;">PNG, JPG or WebP · Max 1MB</div>
+                      </div>
+                      <input type="file" id="qr-file-input" accept="image/*" style="display:none;" onchange="handleQrUpload(this)">
+                    </div>
+                    <div class="fg" style="margin-top:14px;">
+                      <label class="flbl">UPI ID / VPA</label>
+                      <input class="fi" id="s-upi-id" placeholder="e.g. shopname@upi or 9876543210@paytm" oninput="updateQrPreview()">
+                      <span class="fhint">Shown below QR on bill for manual entry</span>
+                    </div>
+                    <div class="fg" style="margin-top:10px;">
+                      <label class="flbl">QR Label on Bill</label>
+                      <input class="fi" id="s-qr-label" placeholder="Scan to pay instantly" oninput="updateQrPreview()">
+                    </div>
+                    <div class="trow" style="margin-top:14px;">
+                      <div><div class="ti-title">Show QR on A4 Bills</div><div class="ti-desc">Prints QR code in payment section of A4 invoice</div></div>
+                      <label class="tsw"><input type="checkbox" id="t-qr-a4" checked><div class="ttrack"><div class="tthumb"></div></div></label>
+                    </div>
+                    <div class="trow">
+                      <div><div class="ti-title">Show QR on Thermal Bills</div><div class="ti-desc">Prints QR code on 80mm thermal receipt</div></div>
+                      <label class="tsw"><input type="checkbox" id="t-qr-thermal"><div class="ttrack"><div class="tthumb"></div></div></label>
+                    </div>
+                    <div class="btn-row"><button class="btn btn-p" onclick="saveQrSettings()">💾 Save QR Settings</button><button class="btn btn-d btn-sm" onclick="removeQr()">Remove QR</button></div>
+                  </div>
+                  <div>
+                    <div style="font-family:monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">Preview on Bill</div>
+                    <div id="qr-preview-box" style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+                      <div id="qr-preview-img-wrap" style="display:none;">
+                        <img id="qr-preview-img" src="" style="width:130px;height:130px;object-fit:contain;border-radius:8px;" alt="QR Code">
+                      </div>
+                      <div id="qr-preview-placeholder" style="color:#bbb;font-size:12px;">No QR uploaded yet</div>
+                      <div id="qr-preview-label" style="font-size:11px;color:#555;font-weight:600;display:none;"></div>
+                      <div id="qr-preview-upi" style="font-size:10px;color:#888;font-family:monospace;display:none;"></div>
+                    </div>
+                    <div style="margin-top:10px;font-size:11px;color:var(--muted);line-height:1.6;">
+                      💡 Customers scan this QR with any UPI app (GPay, PhonePe, Paytm) to pay directly without entering your number.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BACKUP & RESTORE -->
+          <div class="s-panel" id="sbackup">
+            <div class="scard">
+              <div class="scard-hdr"><div class="scard-ico">🔒</div><div><div class="scard-title">Backup &amp; Restore</div><div class="scard-desc">Download your data or restore from a backup file</div></div></div>
+              <div class="scard-body">
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:16px;">
+                  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                    <div style="width:40px;height:40px;background:var(--ag);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;">📥</div>
+                    <div><div style="font-size:14px;font-weight:600;color:var(--text);">Download Backup</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Saves all data — bills, customers, khata, inventory, staff, expenses as a .json file</div></div>
+                  </div>
+                  <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:monospace;font-size:11px;color:var(--muted);margin-bottom:14px;" id="backup-info-row">Calculating...</div>
+                  <button class="btn btn-p" onclick="doBackupDownload()" style="width:100%;">📥 Download Backup File</button>
+                </div>
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:16px;">
+                  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                    <div style="width:40px;height:40px;background:var(--yd);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;">📤</div>
+                    <div><div style="font-size:14px;font-weight:600;color:var(--text);">Restore from Backup</div><div style="font-size:12px;color:var(--muted);margin-top:2px;"><strong style="color:var(--red);">Warning:</strong> This will overwrite all current data.</div></div>
+                  </div>
+                  <div style="border:2px dashed var(--border);border-radius:10px;padding:20px;text-align:center;margin-bottom:14px;cursor:pointer;" onclick="document.getElementById('restore-file-input').click()">
+                    <div style="font-size:28px;margin-bottom:6px;">📁</div>
+                    <div style="font-size:13px;font-weight:500;color:var(--text);">Click to choose backup file</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px;">Accepts .json VyapaarOS backup files only</div>
+                  </div>
+                  <input type="file" id="restore-file-input" accept=".json,.vybkp" style="display:none;" onchange="handleRestoreFile(this)">
+                  <div id="restore-preview" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--t2);"><div id="restore-preview-content"></div></div>
+                  <button class="btn btn-d" id="restore-confirm-btn" onclick="doRestore()" style="width:100%;display:none;">⚠️ Confirm Restore — Overwrite All Data</button>
+                </div>
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:16px;">
+                  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                    <div style="width:40px;height:40px;background:var(--ad);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;">ðŸ—„</div>
+                    <div><div style="font-size:14px;font-weight:600;color:var(--text);">Data File Routing</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">Choose the live data file. Monthly admin recovery copies automatically use the same folder.</div></div>
+                  </div>
+                  <div id="storage-route-panel" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--t2);margin-bottom:14px;">Loading storage routes...</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-p btn-sm" onclick="chooseDataFileRoute()">Choose Data File</button>
+                    <button class="btn btn-s btn-sm" onclick="createMonthlyAdminArchiveNow()">Create Monthly Archive Now</button>
+                    <button class="btn btn-wa btn-sm" onclick="prepareAdminFileSend()">Send File To Admin Now</button>
+                    <button class="btn btn-d btn-sm" onclick="resetDataFileRoute()">Use Default Data File</button>
+                  </div>
+                  <div style="margin-top:12px;font-size:11px;color:var(--muted);line-height:1.6;">
+                    Admin recovery target requested: <strong style="color:var(--text);">osvyapaar@gmail.com / 9522202995</strong><br>
+                    Monthly admin archive copies now follow the active data file automatically. Direct automatic WhatsApp or email sending still needs an authenticated external sending service.
+                  </div>
+                </div>
+                <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 22px;">
+                  <div style="font-family:monospace;font-size:9px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;">BACKUP HISTORY</div>
+                  <div id="backup-history-list" style="font-size:12px;color:var(--t2);"></div>
+                  <div id="audit-log-list" style="font-size:12px;color:var(--t2);margin-top:14px;padding-top:14px;border-top:1px solid var(--border);"></div>
+                  <div class="btn-row" style="margin-top:14px;padding-top:14px;"><button class="btn btn-s btn-sm" onclick="openBackupTab()">🔄 Refresh</button></div>
+                </div>
+                <div class="diag-card">
+                  <div class="diag-head">
+                    <div>
+                      <div class="diag-title">App Diagnostics</div>
+                      <div class="diag-sub">Live health of database writes, cache bootstrap, and recovery tools.</div>
+                    </div>
+                    <span class="diag-badge" id="diag-status-badge">Checking...</span>
+                  </div>
+                  <div class="diag-grid" id="diag-grid">
+                    <div class="diag-row"><span>Database status</span><strong id="diag-ready">Loading</strong></div>
+                    <div class="diag-row"><span>Pending writes</span><strong id="diag-pending">0</strong></div>
+                    <div class="diag-row"><span>Last successful save</span><strong id="diag-last-save">—</strong></div>
+                    <div class="diag-row"><span>Last write error</span><strong id="diag-last-error">None</strong></div>
+                    <div class="diag-row"><span>Bootstrap finished</span><strong id="diag-bootstrap">—</strong></div>
+                    <div class="diag-row"><span>Database file</span><strong id="diag-db-path">—</strong></div>
+                  </div>
+                  <div class="diag-row diag-row-full"><span>Cached records</span><strong id="diag-counts">—</strong></div>
+                  <div class="btn-row" style="margin-top:14px;padding-top:14px;">
+                    <button class="btn btn-s btn-sm" onclick="renderDiagnosticsPanel()">Refresh Diagnostics</button>
+                    <button class="btn btn-d btn-sm" onclick="forceUiRecovery()">Reset UI Layers</button>
+                  </div>
+                </div>
+                <div class="diag-card">
+                  <div class="diag-head">
+                    <div>
+                      <div class="diag-title">Database Repair Tool</div>
+                      <div class="diag-sub">Check the live DB and backup files, repair from backup, or rebuild a fresh database safely.</div>
+                    </div>
+                  </div>
+                  <div id="repair-status" style="font-size:12px;color:var(--t2);">Checking database files...</div>
+                  <div class="btn-row" style="margin-top:14px;padding-top:14px;">
+                    <button class="btn btn-s btn-sm" onclick="refreshDbRepairPanel()">Check Health</button>
+                    <button class="btn btn-p btn-sm" onclick="repairDbFromBackup()">Repair From Backup</button>
+                    <button class="btn btn-d btn-sm" onclick="resetDatabaseFromSettings()">Create Fresh DB</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end pc -->
+</div><!-- end main -->
+</div><!-- end app-shell -->
+
+<!-- ═══ PASSWORD SETUP MODAL ═══ -->
+<div class="mo" id="mod-pin-setup">
+  <div class="mbox" style="max-width:400px;">
+    <div class="mhdr"><span class="mtitle" id="pin-setup-title">Set App Password</span><button class="mclose" onclick="closeMod('mod-pin-setup')">✕</button></div>
+    <div class="mbody">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:40px;margin-bottom:8px;">🔐</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.6;" id="pin-setup-desc">Set a password to lock your VyapaarOS app. You will need this password every time you open the app.</div>
+      </div>
+      <div class="fg" style="margin-bottom:14px;">
+        <label class="flbl">Shop / Username</label>
+        <input class="fi" type="text" id="pin-username-setup" placeholder="e.g. Khandelwal Traders" autocomplete="off" onkeydown="if(event.key==='Enter'){document.getElementById('pin-input-1').focus();}">
+      </div>
+      <div class="fg" style="margin-bottom:14px;position:relative;">
+        <label class="flbl">Password</label>
+        <input class="fi" type="password" id="pin-input-1" placeholder="Enter password" autocomplete="new-password" style="padding-right:42px;" onkeydown="if(event.key==='Enter'){document.getElementById('pin-input-2').focus();}">
+        <button type="button" onclick="toggleSetupEye('pin-input-1','eye1')" id="eye1" style="position:absolute;right:12px;top:62%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;opacity:0.45;color:var(--text);">👁</button>
+      </div>
+      <div class="fg" style="position:relative;">
+        <label class="flbl">Confirm Password</label>
+        <input class="fi" type="password" id="pin-input-2" placeholder="Re-enter password" autocomplete="new-password" style="padding-right:42px;" onkeydown="if(event.key==='Enter'){savePinSetup();}">
+        <button type="button" onclick="toggleSetupEye('pin-input-2','eye2')" id="eye2" style="position:absolute;right:12px;top:62%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;opacity:0.45;color:var(--text);">👁</button>
+      </div>
+      <div id="pin-setup-error" style="display:none;color:var(--red);font-size:12px;margin-top:10px;text-align:center;"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="cancelPinSetup()">Cancel</button><button class="btn btn-p" onclick="savePinSetup()">🔐 Set Password</button></div>
+  </div>
+</div>
+
+<!-- ═══ LOGIN SCREEN (replaces old PIN lock screen) ═══ -->
+<div id="lock-screen" style="display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;">
+
+
+<!-- Login screen injected CSS -->
+<link rel="stylesheet" href="css/login.css">
+
+
+<!-- BG layers -->
+<div id="ls-bg-dark"></div>
+<div id="ls-bg-light"></div>
+<div class="ls-orb ls-orb1"></div>
+<div class="ls-orb ls-orb2"></div>
+<div class="ls-orb ls-orb3"></div>
+<div id="ls-particles"></div>
+<div id="ls-side-deco"></div>
+<div id="ls-trust-badge">Secure Workspace</div>
+<div id="ls-theme-switch" class="tb-theme" aria-label="Login theme switcher">
+  <button class="tb-theme-btn" type="button" id="ls-theme-dark-btn" onclick="setTheme('dark')" title="Dark mode" aria-label="Dark mode">☾</button>
+  <button class="tb-theme-btn" type="button" id="ls-theme-light-btn" onclick="setTheme('light')" title="Light mode" aria-label="Light mode">☀</button>
+</div>
+
+<!-- Main shell -->
+<div id="ls-shell">
+  <div id="ls-card">
+
+    <div id="ls-brand">
+      <div id="ls-brand-icon">VO</div>
+      <div>
+        <div><span class="ls-logo-v">Vyapaar</span><span class="ls-logo-o">OS</span></div>
+        <div class="ls-tagline">Business Management Suite</div>
+      </div>
+    </div>
+
+    <div id="ls-heading">
+      <h1>Welcome back</h1>
+      <p>Sign in to continue to your dashboard</p>
+    </div>
+
+    <div id="ls-form">
+
+      <div class="ls-field">
+        <label>Shop / Username</label>
+        <div class="ls-input-wrap">
+          <input type="text" id="ls-username" placeholder="Registered shop username" autocomplete="username" readonly>
+          <span class="ls-input-icon">@</span>
+        </div>
+      </div>
+
+      <div class="ls-field">
+        <label>Password</label>
+        <div class="ls-input-wrap">
+          <input type="password" id="ls-password" placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" class="ls-eye-btn" id="ls-eye-btn" onclick="lsTogglePwd()">👁</button>
+        </div>
+      </div>
+
+      <div id="ls-error-msg">Incorrect username or password.</div>
+
+      <button type="button" id="ls-btn-submit" onclick="handleLsLogin()">
+        <span class="ls-btn-text">Sign In to Dashboard</span>
+        <div class="ls-btn-spinner"></div>
+      </button>
+
+    </div>
+
+    <div id="ls-card-footer">
+      VyapaarOS · Built for Indian Shopkeepers<br>
+      <a href="https://wa.me/918770524175">+91 87705 24175</a> · WhatsApp Support
+    </div>
+
+  </div>
+</div>
+
+<!-- Success overlay -->
+<div id="ls-success">
+  <div id="ls-success-ring">✓</div>
+  <p id="ls-success-name">Welcome back!</p>
+  <span>Opening your dashboard...</span>
+</div>
+
+<div id="ls-version">VyapaarOS v1.0 · All data stored locally</div>
+</div>
+<!-- ═══ END LOGIN SCREEN ═══ -->
+
+<!-- KEYBOARD SHORTCUTS OVERLAY -->
+<div class="shortcut-overlay" id="shortcut-overlay" onclick="if(event.target===this)closeShortcuts()">
+  <div class="shortcut-box">
+    <div class="shortcut-head">
+      <span class="shortcut-title">⌨️ Keyboard Shortcuts</span>
+      <button class="mclose" onclick="closeShortcuts()">✕</button>
+    </div>
+    <div class="shortcut-grid">
+      <div class="shortcut-section">
+        <div class="shortcut-section-title">Navigation</div>
+        <div class="shortcut-row"><span class="shortcut-label">Dashboard</span><span class="kbd"><span class="k">G</span><span class="k">D</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Billing</span><span class="kbd"><span class="k">G</span><span class="k">B</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Khata</span><span class="kbd"><span class="k">G</span><span class="k">K</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Inventory</span><span class="kbd"><span class="k">G</span><span class="k">I</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Expenses</span><span class="kbd"><span class="k">G</span><span class="k">E</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Supplier</span><span class="kbd"><span class="k">G</span><span class="k">P</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Staff</span><span class="kbd"><span class="k">G</span><span class="k">S</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Reports</span><span class="kbd"><span class="k">G</span><span class="k">R</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Settings</span><span class="kbd"><span class="k">G</span><span class="k">,</span></span></div>
+      </div>
+      <div class="shortcut-section">
+        <div class="shortcut-section-title">Actions</div>
+        <div class="shortcut-row"><span class="shortcut-label">New Bill</span><span class="kbd"><span class="k">N</span><span class="k">B</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">New Expense</span><span class="kbd"><span class="k">N</span><span class="k">E</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Add Item</span><span class="kbd"><span class="k">N</span><span class="k">I</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Add Debtor</span><span class="kbd"><span class="k">N</span><span class="k">D</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">New Purchase</span><span class="kbd"><span class="k">N</span><span class="k">P</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">New Quotation</span><span class="kbd"><span class="k">N</span><span class="k">Q</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Search (in page)</span><span class="kbd"><span class="k">/</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">Close modal / menu</span><span class="kbd"><span class="k">Esc</span></span></div>
+        <div class="shortcut-row"><span class="shortcut-label">This help</span><span class="kbd"><span class="k">?</span></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="mod-item">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="mod-item-title">Add Item</span><button class="mclose" onclick="closeMod('mod-item')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Item Name <span class="req">*</span></label><input class="fi" id="im-name" placeholder="e.g. Rice 1kg" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('im-rate');n.focus();n.select();}"></div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Default Rate ₹ <span class="req">*</span></label><input class="fi" type="number" id="im-rate" placeholder="0.00" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('im-cost');n.focus();n.select();}"></div>
+        <div class="fg"><label class="flbl">Purchase Cost ₹ <span class="req">*</span></label><input class="fi" type="number" id="im-cost" placeholder="0.00" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('im-stock');n.focus();n.select();}"></div>
+        <div class="fg"><label class="flbl">Unit</label><select class="fsel" id="im-unit"><option value="pcs">pcs</option><option value="kg">kg</option><option value="g">g</option><option value="ltr">ltr</option><option value="ml">ml</option><option value="m">m</option><option value="ft">ft</option><option value="box">box</option><option value="pkt">pkt</option></select></div>
+        <div class="fg"><label class="flbl">GST %</label><select class="fsel" id="im-gst"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+      </div>
+      <div class="fg3" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Opening Stock</label><input class="fi" type="number" id="im-stock" placeholder="0" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('im-min');n.focus();n.select();}"></div>
+        <div class="fg"><label class="flbl">Min Stock Alert</label><input class="fi" type="number" id="im-min" placeholder="5" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('im-sku');n.focus();n.select();}"></div>
+        <div class="fg"><label class="flbl">SKU</label><input class="fi up" id="im-sku" placeholder="optional" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('im-hsn');n.focus();n.select();}"></div>
+      </div>
+      <div class="fg" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">HSN Code</label><input class="fi" id="im-hsn" placeholder="optional" onkeydown="if(event.key==='Enter'){event.preventDefault();saveItem();}"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-item')">Cancel</button><button class="btn btn-p" onclick="saveItem()">Save Item</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mod-stock">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="mod-stock-title">Update Stock</span><button class="mclose" onclick="closeMod('mod-stock')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Item</label><input class="fi" id="stk-name" readonly></div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Current Stock</label><input class="fi" id="stk-current" readonly></div>
+        <div class="fg"><label class="flbl">Add Lot Qty</label><input class="fi" type="number" id="stk-qty" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('stk-rate');if(n&&!n.disabled){n.focus();n.select();}else{var m=document.getElementById('stk-note');if(m)m.focus();}}"></div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Default Rate ₹ <span class="req">*</span></label><input class="fi" type="number" id="stk-rate" placeholder="0.00" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('stk-cost');n.focus();n.select();}"></div>
+        <div class="fg"><label class="flbl">Purchase Cost ₹ <span class="req">*</span></label><input class="fi" type="number" id="stk-cost" placeholder="0.00" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('stk-mode');n.focus();}"></div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Mode</label><select class="fsel" id="stk-mode" onchange="setStockModeUI(this.value)"><option value="add">Add stock</option><option value="remove">Remove stock</option><option value="set">Set exact stock</option></select></div>
+        <div class="fg"><label class="flbl">Reason</label><input class="fi" id="stk-note" placeholder="Purchase, damage, correction..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveStockAdjust();}"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-stock')">Cancel</button><button class="btn btn-p" onclick="saveStockAdjust()">Save Stock</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mod-inv-return">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="inv-return-title">Inventory Return Entry</span><button class="mclose" onclick="closeMod('mod-inv-return')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="inv-return-type" value="sales">
+      <div class="fg2">
+        <div class="fg">
+          <label class="flbl">Return Type <span class="req">*</span></label>
+          <select class="fsel" id="inv-return-type-select" onchange="onInventoryReturnTypeChange(this.value)">
+            <option value="sales">Sales Return (stock comes back)</option>
+            <option value="purchase">Purchase Return (stock goes out)</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="flbl">Date <span class="req">*</span></label>
+          <input class="fi" type="date" id="inv-return-date">
+        </div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg">
+          <label class="flbl">Item <span class="req">*</span></label>
+          <select class="fsel" id="inv-return-item" onchange="onInventoryReturnItemChange()"></select>
+        </div>
+        <div class="fg">
+          <label class="flbl">Unit</label>
+          <input class="fi" id="inv-return-unit" readonly>
+        </div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg">
+          <label class="flbl">Quantity <span class="req">*</span></label>
+          <input class="fi" type="number" min="0" step="0.01" id="inv-return-qty" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="flbl">Default Rate ₹ <span class="req">*</span></label>
+          <input class="fi" type="number" min="0" step="0.01" id="inv-return-rate" placeholder="0.00">
+        </div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg">
+          <label class="flbl">Purchase Cost ₹ <span class="req">*</span></label>
+          <input class="fi" type="number" min="0" step="0.01" id="inv-return-cost" placeholder="0.00">
+        </div>
+        <div class="fg">
+          <label class="flbl">Source Ref</label>
+          <input class="fi" id="inv-return-source" placeholder="Invoice no, bill no, supplier challan...">
+        </div>
+      </div>
+      <div class="fg" style="margin-top:12px;">
+        <label class="flbl">Particular / Note</label>
+        <input class="fi" id="inv-return-note" placeholder="Reason for return">
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-inv-return')">Cancel</button><button class="btn btn-p" onclick="saveInventoryReturnEntry()">Save Return Entry</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mod-exp">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="mod-exp-title">Add Expense</span><button class="mclose" onclick="closeMod('mod-exp')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="ex-edit-id" value="">
+      <div class="fg">
+        <label class="flbl">Quick Presets</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Tea/Chai','daily')">☕ Tea</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Auto/Rickshaw fare','transport')">🛺 Auto</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Stationery','daily')">📎 Stationery</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Electricity Bill','utilities')">⚡ Electricity</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Shop Rent','rent')">🏠 Rent</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Staff Salary','salary')">👤 Salary</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Petrol/Fuel','transport')">⛽ Petrol</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="fillExpPreset('Internet Bill','utilities')">📶 Internet</button>
+        </div>
+      </div>
+      <div class="fg"><label class="flbl">Expense Title <span class="req">*</span></label><input class="fi" id="ex-title-inp" placeholder="e.g. Electricity Bill" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('ex-amt-inp');n.focus();n.select();}"></div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Amount ₹ <span class="req">*</span></label><input class="fi" type="number" id="ex-amt-inp" placeholder="0.00" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('ex-vendor-inp').focus();}"></div>
+        <div class="fg"><label class="flbl">Category</label>
+          <select class="fsel" id="ex-cat-inp">
+            <option value="daily">Daily</option>
+            <option value="inventory">Inventory</option>
+            <option value="rent">Rent</option>
+            <option value="salary">Salary</option>
+            <option value="utilities">Utilities</option>
+            <option value="transport">Transport</option>
+            <option value="marketing">Marketing</option>
+            <option value="maintenance">Maintenance</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Date</label><input class="fi" type="date" id="ex-date-inp"></div>
+        <div class="fg"><label class="flbl">Time</label><input class="fi" type="time" id="ex-time-inp"></div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Payment Mode</label>
+          <select class="fsel" id="ex-mode-inp">
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+            <option value="bank">Bank Transfer</option>
+          </select>
+        </div>
+        <div class="fg"><label class="flbl">Vendor / Payee</label><input class="fi" id="ex-vendor-inp" placeholder="e.g. MPEB, BP Petrol" onkeydown="if(event.key==='Enter'){event.preventDefault();saveExpense();}"></div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Invoice / Ref No. <span style="font-size:8px;color:var(--muted)">(optional)</span></label><input class="fi" id="ex-ref-inp" placeholder="For audit trail"></div>
+        <div class="fg"><label class="flbl">Notes</label><input class="fi" id="ex-note-inp" placeholder="Optional details"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-exp')">Cancel</button><button class="btn btn-p" id="ex-save-btn" onclick="saveExpense()">Save Expense</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mod-staff">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="mod-staff-title">Add Staff</span><button class="mclose" onclick="closeMod('mod-staff')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Full Name <span class="req">*</span></label><input class="fi" id="st-name-inp" placeholder="Staff member name"></div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Role</label><input class="fi" id="st-role-inp" placeholder="Cashier, helper, manager..."></div>
+        <div class="fg"><label class="flbl">Phone</label><input class="fi" id="st-phone-inp" placeholder="+91 98765 43210"></div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Monthly Salary ₹</label><input class="fi" type="number" id="st-salary-inp" placeholder="0" min="0"></div>
+        <div class="fg"><label class="flbl">Joining Date</label><input class="fi" type="date" id="st-join-inp"></div>
+      </div>
+      <div class="fg" style="margin-top:12px;"><label class="flbl">Status</label><select class="fsel" id="st-status-inp"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-staff')">Cancel</button><button class="btn btn-danger" id="st-delete-btn" onclick="deleteActiveStaff()" style="display:none;">Delete Staff</button><button class="btn btn-p" onclick="saveStaff()">Save Staff</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mod-advance">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle">Advance Salary — <span id="adv-staff-name"></span></span><button class="mclose" onclick="closeMod('mod-advance')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="adv-staff-id" value="">
+      <div class="fg"><label class="flbl">Advance Amount ₹ <span class="req">*</span></label><input class="fi" type="number" id="adv-amount" placeholder="0.00" min="0"></div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Date</label><input class="fi" type="date" id="adv-date"></div>
+        <div class="fg"><label class="flbl">Note</label><input class="fi" id="adv-note" placeholder="Reason for advance"></div>
+      </div>
+      <div class="soft-card" style="margin-top:12px;font-size:12px;color:var(--muted);">
+        ⚠ This advance will automatically be deducted when you generate the salary slip for this month.
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-advance')">Cancel</button><button class="btn btn-p" onclick="saveAdvance()">Save Advance</button></div>
+  </div>
+</div>
+
+<input type="file" id="khata-import-input" accept=".csv,.txt" style="display:none" onchange="handleKhataImport(event)">
+
+<div class="mo khata-modal" id="mod-kcust">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="mod-kcust-title">Add Debtor</span><button class="mclose" onclick="closeMod('mod-kcust')">✕</button></div>
+    <div class="mbody">
+      <input type="hidden" id="kc-side" value="debtor">
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Name <span class="req">*</span></label><input class="fi" id="kc-name" placeholder="Customer name" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('kc-ph').focus();}"></div>
+        <div class="fg"><label class="flbl">Phone</label><input class="fi" id="kc-ph" placeholder="Mobile" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('kc-gstin').focus();}"></div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">GSTIN</label><input class="fi up" id="kc-gstin" placeholder="Optional" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('kc-addr').focus();}"></div>
+        <div class="fg"><label class="flbl">Address</label><input class="fi" id="kc-addr" placeholder="City / Area" onkeydown="if(event.key==='Enter'){event.preventDefault();var n=document.getElementById('kc-open-amt');n.focus();n.select();}"></div>
+      </div>
+      <div class="fdiv"></div>
+      <div class="section-kicker">Opening Balance</div>
+      <div class="fg3" style="margin-top:6px;">
+        <div class="fg"><label class="flbl">Date</label><input class="fi" type="date" id="kc-open-date"></div>
+        <div class="fg"><label class="flbl">Amount ₹</label><input class="fi no-spin" type="number" id="kc-open-amt" placeholder="0" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();saveKCust();}"></div>
+        <div class="fg"><label class="flbl">Side</label><select class="fsel" id="kc-open-side"><option value="none">None</option><option value="debtor">Debtor</option><option value="creditor">Creditor</option></select></div>
+      </div>
+      <div class="fg" style="margin-top:12px;"><label class="flbl">Note</label><input class="fi" id="kc-open-note" placeholder="Opening balance"></div>
+      <div class="fhint">Import supports CSV files exported from Excel with columns like Name, Phone, GSTIN, Address, Amount, Side, Date, Note.</div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-kcust')">Cancel</button><button class="btn btn-p" id="kc-save-btn" onclick="saveKCust()">Add Debtor</button></div>
+  </div>
+</div>
+
+<div class="mo" id="mod-entry">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="mod-entry-title">Add Entry</span><button class="mclose" onclick="closeMod('mod-entry')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Amount ₹ <span class="req">*</span></label><input class="fi" type="number" id="en-amt" placeholder="0.00" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('en-desc').focus();}"></div>
+      <div class="fg" style="margin-top:12px;">
+        <label class="flbl">Description</label>
+        <input class="fi" id="en-desc" placeholder="e.g. Goods sold, Cash received, UPI paid..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveEntry();}">
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="document.getElementById('en-desc').value='Goods sold'">Goods sold</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="document.getElementById('en-desc').value='Cash received'">Cash received</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="document.getElementById('en-desc').value='UPI received'">UPI received</button>
+          <button type="button" class="btn btn-s btn-sm" style="font-size:10px;padding:3px 8px;" onclick="document.getElementById('en-desc').value='Opening balance'">Opening balance</button>
+        </div>
+      </div>
+      <div class="fg2" style="margin-top:12px;">
+        <div class="fg"><label class="flbl">Date</label><input class="fi" type="date" id="en-date"></div>
+        <div class="fg"><label class="flbl">Type</label><select class="fsel" id="en-type"><option value="credit">Credit (They Owe You)</option><option value="debit">Debit (Payment Received)</option></select></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="closeMod('mod-entry')">Cancel</button><button class="btn btn-p" onclick="saveEntry()">Save Entry</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span>✓</span><span id="toast-msg">Done</span></div>
+
+<div class="mo" id="mod-bill-saved">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle">Bill Saved</span><button class="mclose" onclick="closeMod('mod-bill-saved')">✕</button></div>
+    <div class="mbody">
+      <div class="soft-card">
+        <div class="mini-note">Saved Successfully</div>
+        <div class="pro-title" style="font-size:22px;margin-top:8px;" id="saved-bill-no">Bill #000</div>
+        <div class="inv-sub" id="saved-bill-meta">Walk-in Customer | Rs.0.00</div>
+        <div class="mini-note" id="saved-bill-share-note" style="display:none;margin-top:10px;">Share this bill on WhatsApp now.</div>
+      </div>
+      <div class="sumrows" style="margin-top:14px;">
+        <div class="srow"><span>Customer</span><span id="saved-bill-customer">-</span></div>
+        <div class="srow"><span>Payment</span><span id="saved-bill-payment">-</span></div>
+        <div class="srow"><span>Items</span><span id="saved-bill-items">0</span></div>
+        <div class="srow stotal"><span>Total</span><span id="saved-bill-total">Rs.0.00</span></div>
+      </div>
+    </div>
+    <div class="mfoot" style="flex-wrap:wrap;">
+      <button class="btn btn-p" onclick="startNewBill()">Start New Bill</button>
+      <button class="btn btn-s" onclick="printLastSavedBill('a4')">Print A4</button>
+      <button class="btn btn-s" onclick="printLastSavedBill('thermal')">Thermal</button>
+      <button class="btn btn-wa" id="saved-bill-whatsapp-btn" onclick="shareLastSavedBill()">WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mod-debtor-conflict">
+  <div class="mbox" style="max-width:520px;">
+    <div class="mhdr"><span class="mtitle">Debtor Already Exists</span><button class="mclose" onclick="closeDebtorConflictPrompt()">✕</button></div>
+    <div class="mbody">
+      <div id="debtor-conflict-msg" style="font-size:14px;line-height:1.6;color:var(--text);">
+        Debtor named "..." already exists. Want to add a debtor?
+      </div>
+    </div>
+    <div class="mfoot" style="flex-wrap:wrap;justify-content:flex-end;">
+      <button class="btn btn-s" onclick="addToExistingDebtorFromConflict()">ADD TO EXISTING DEBTOR</button>
+      <button class="btn btn-p" onclick="createNewDebtorFromConflict()">ADD NEW DEBTOR</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mod-admin-file-send">
+  <div class="mbox" style="max-width:620px;">
+    <div class="mhdr">
+      <span class="mtitle">Send File To Admin</span>
+      <button class="mclose" onclick="closeAdminFileSendModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="agreement-intro">The latest admin archive is ready. Choose WhatsApp or email, then attach the file from the path below.</div>
+      <div class="agreement-scroll admin-file-card" id="admin-file-send-body">Preparing archive...</div>
+    </div>
+    <div class="mfoot" style="flex-wrap:wrap;justify-content:space-between;">
+      <button class="btn btn-s" onclick="closeAdminFileSendModal()">Close</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-s" onclick="sendAdminArchiveViaEmail()">Email Admin</button>
+        <button class="btn btn-wa" onclick="sendAdminArchiveViaWhatsapp()">WhatsApp Admin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mod-license-rules">
+  <div class="mbox license-rules-box">
+    <div class="mhdr">
+      <span class="mtitle" id="license-rules-title">VyaaparOS Rules</span>
+      <button class="mclose" id="license-rules-close-icon" onclick="closeLicenseRulesModal()">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="agreement-intro" id="license-rules-intro">Please review these rules before continuing.</div>
+      <div class="agreement-scroll" id="license-rules-content">
+        <p>By clicking "Accept," you agree to the following terms regarding the use of this software:</p>
+        <p><strong>No Liability for Data Loss:</strong> VyaaparOS provides the tools to manage your business, but we are not responsible for any loss of data, profits, or business interruption caused by software use.</p>
+        <p><strong>User Verification Required:</strong> The software may occasionally produce errors. You must verify all totals, tax calculations, and invoices before finalizing them for legal or tax filing.</p>
+        <p><strong>Prohibition on File Tampering:</strong> You are strictly prohibited from manually opening, editing, or deleting the internal database or system files. Manual changes to data files will void your support and likely corrupt your records.</p>
+        <p><strong>Hardware Binding:</strong> This license is tied to a specific Hardware ID (HWID). Attempting to bypass this lock or "clone" the software onto other machines is a violation of this agreement.</p>
+        <p><strong>No Guarantee of Tax Compliance:</strong> While we provide GST-ready reports, tax laws change frequently. It is your responsibility to ensure your filings match current government regulations.</p>
+        <p><strong>Backup Responsibility:</strong> You are solely responsible for maintaining regular backups of your data. VyaaparOS does not provide automated cloud recovery for local-only installations.</p>
+        <p><strong>Third-Party Integration:</strong> We are not responsible for issues arising from third-party services such as WhatsApp API, Excel, or Windows updates that may interfere with software performance.</p>
+        <p><strong>Software Provided "As-Is":</strong> VyaaparOS is provided without any express or implied warranties. We do not guarantee that the software will be 100% error-free or uninterrupted.</p>
+        <p><strong>No Reverse Engineering:</strong> You agree not to decompile, reverse engineer, or attempt to extract the source code of VyaaparOS.</p>
+        <p><strong>Indemnification:</strong> You agree to hold the developers of VyaaparOS harmless from any legal claims, lawsuits, or penalties resulting from incorrect data entry or software malfunctions.</p>
+        <p><strong>Updates &amp; Modifications:</strong> We reserve the right to push updates that change software functionality to improve performance or comply with new laws.</p>
+        <p><strong>Termination of License:</strong> Failure to comply with any of these terms, including unauthorized sharing of the software, will result in immediate deactivation of your license without a refund.</p>
+      </div>
+    </div>
+    <div class="mfoot license-rules-foot">
+      <button class="btn btn-s" id="license-rules-close-btn" onclick="closeLicenseRulesModal()">Close</button>
+      <button class="btn btn-p" id="license-rules-accept-btn" onclick="acceptLicenseRules()">Accept</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="js/data-integrity.js"></script>
+<script src="js/db-utils.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/suppliers.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/reminders.js"></script>
+<script src="js/quotations.js"></script>
+<script src="js/staff.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/billing.js"></script>
+<script src="js/khata.js"></script>
+<script src="js/core.js"></script>
+</body>
+</html>

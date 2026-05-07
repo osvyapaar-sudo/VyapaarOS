@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyapaarOS Pro – Bill Template</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─────────────────────────────────────────
+       VYAPAAROS PRO – BILL TEMPLATE
+       Items per page : 15
+       Page break     : auto (CSS + JS)
+       Usage          : Replace JS `billData`
+                        object with dynamic data
+                        from your billing module.
+    ───────────────────────────────────────── */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #e8e8e8;
+      padding: 1.5rem;
+    }
+
+    /* ── PRINT BUTTON (hidden on print) ── */
+    .print-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      font-size: 12px;
+      border: 1px solid #444;
+      border-radius: 5px;
+      color: #333;
+      background: #fff;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      margin-bottom: 1rem;
+    }
+    .print-btn:hover { background: #f0f0f0; }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      background: #fff;
+      border: 1.5px solid #222;
+      border-radius: 8px;
+      overflow: hidden;
+      max-width: 720px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── HEADER (Page 1 only) ── */
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0.75rem 1.4rem;
+      border-bottom: 1.5px solid #222;
+    }
+    .sname { font-size: 17px; font-weight: 600; color: #111; line-height: 1.1; }
+    .sinfo { font-size: 11.5px; color: #333; font-family: 'DM Mono', monospace; margin-top: 4px; line-height: 1.6; }
+    .iside { text-align: right; flex-shrink: 0; }
+    .ilabel { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: #444; font-family: 'DM Mono', monospace; }
+    .inum   { font-size: 14px; font-weight: 500; color: #111; font-family: 'DM Mono', monospace; margin-top: 2px; }
+    .idate  { font-size: 11.5px; color: #333; font-family: 'DM Mono', monospace; margin-top: 3px; }
+    .ptag   {
+      display: inline-block;
+      border: 1px solid #444;
+      font-size: 9.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-family: 'DM Mono', monospace;
+      padding: 2px 7px;
+      border-radius: 3px;
+      color: #333;
+      margin-top: 4px;
+    }
+
+    /* ── META (Page 1 only) ── */
+    .meta { display: grid; grid-template-columns: 1.4fr 1fr 1fr; border-bottom: 1.5px solid #222; }
+    .mb   { padding: 0.55rem 1.4rem; border-right: 1px solid #444; }
+    .mb:last-child { border-right: none; }
+    .ml   { font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase; color: #555; font-family: 'DM Mono', monospace; margin-bottom: 2px; }
+    .mv   { font-size: 13px; font-weight: 600; color: #111; }
+    .ms   { font-size: 11.5px; color: #333; font-family: 'DM Mono', monospace; margin-top: 1px; }
+
+    /* ── PAGE BAR ── */
+    .pgbar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #555;
+      font-family: 'DM Mono', monospace;
+      padding: 0.25rem 1.4rem;
+      border-bottom: 1px solid #999;
+      background: #f0f0f0;
+    }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+    /* Column widths – adjust as needed */
+    col.c-sno  { width: 32px;  }
+    col.c-item { width: 220px; }
+    col.c-qty  { width: 44px;  }
+    col.c-unit { width: 54px;  }
+    col.c-rate { width: 76px;  }
+    col.c-gst  { width: 46px;  }
+    col.c-disc { width: 62px;  }
+    col.c-amt  { width: 84px;  }
+
+    thead th {
+      font-size: 10px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #222;
+      font-family: 'DM Mono', monospace;
+      font-weight: 600;
+      padding: 0.5rem 6px;
+      border-bottom: 1.5px solid #333;
+      text-align: right;
+      background: #ebebeb;
+      white-space: nowrap;
+    }
+    thead th.th-sno  { text-align: left; padding-left: 1.4rem; padding-right: 4px; }
+    thead th.th-item { text-align: left; }
+    thead th.th-amt  { padding-right: 1.4rem; }
+
+    tbody td {
+      padding: 0.44rem 6px;
+      font-size: 13px;
+      color: #111;
+      border-bottom: 1px solid #bbb;
+      text-align: right;
+      vertical-align: middle;
+    }
+    tbody td.td-sno  { text-align: left; padding-left: 1.4rem; padding-right: 4px; color: #555; font-family: 'DM Mono', monospace; font-size: 11.5px; white-space: nowrap; }
+    tbody td.td-item { text-align: left; padding-right: 6px; }
+    tbody td.td-amt  { padding-right: 1.4rem; font-weight: 600; }
+    tbody td.mono    { font-family: 'DM Mono', monospace; font-size: 12.5px; color: #111; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .iname { font-size: 13px; font-weight: 600; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .ihsn  { font-size: 10px; font-family: 'DM Mono', monospace; color: #555; }
+
+    /* Carried Forward / Carried To rows */
+    .carried { background: #f5f5f5; }
+    .carried td {
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      color: #333;
+      font-weight: 600;
+      border-top: 1.5px solid #666 !important;
+      border-bottom: 1.5px solid #666 !important;
+    }
+
+    /* ── FOOTER (Last page only) ── */
+    .ftr     { display: grid; grid-template-columns: 1fr 220px; border-top: 1.5px solid #222; }
+    .fnotes  { padding: 0.75rem 1.4rem; border-right: 1px solid #444; }
+    .fnl     { font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase; color: #444; font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+    .brow    { display: flex; justify-content: space-between; margin-bottom: 2px; }
+    .bk      { font-size: 11.5px; color: #444; }
+    .bv      { font-size: 11.5px; color: #111; font-family: 'DM Mono', monospace; font-weight: 500; }
+    .ntext   { font-size: 11px; color: #333; line-height: 1.6; }
+
+    .tots  { padding: 0.75rem 1.4rem; }
+    .trow  { display: flex; justify-content: space-between; padding: 3px 0; }
+    .tk    { font-size: 12.5px; color: #333; }
+    .tv    { font-size: 12.5px; color: #111; font-family: 'DM Mono', monospace; font-weight: 500; }
+    .tdiv  { border-top: 1px solid #888; margin: 5px 0; }
+    .grand { display: flex; justify-content: space-between; border: 1.5px solid #222; border-radius: 5px; padding: 0.55rem 0.85rem; margin-top: 7px; background: #f0f0f0; }
+    .gk    { font-size: 13px; font-weight: 600; color: #111; }
+    .gv    { font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 600; color: #111; }
+
+    .stamp   { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1.4rem; border-top: 1px solid #888; background: #f5f5f5; }
+    .words   { font-size: 11px; color: #333; font-style: italic; max-width: 300px; line-height: 1.5; }
+    .sig     { text-align: right; }
+    .sigline { width: 90px; height: 1px; background: #555; margin: 0 0 4px auto; }
+    .siglbl  { font-size: 9.5px; color: #444; letter-spacing: 0.6px; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+
+    .powered { text-align: center; padding: 0.35rem; font-size: 9.5px; color: #666; font-family: 'DM Mono', monospace; letter-spacing: 0.3px; border-top: 1px solid #bbb; }
+
+    /* ── PRINT STYLES ── */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .print-btn { display: none; }
+      .page {
+        border: 1px solid #555;
+        border-radius: 0;
+        margin-bottom: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      .page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <polyline points="6 9 6 2 18 2 18 9"/>
+    <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/>
+    <rect x="6" y="14" width="12" height="8"/>
+  </svg>
+  Print / Save PDF
+</button>
+
+<div id="billContainer"></div>
+
+<script>
+  // ═══════════════════════════════════════════════════
+  //  BILL DATA — Replace this object with dynamic data
+  //  from your VyapaarOS Pro billing module.
+  // ═══════════════════════════════════════════════════
+  const billData = {
+    shop: {
+      name:    "Khandelwal Traders",
+      address: "12, Sarafa Bazaar, Raipur, CG – 492001",
+      phone:   "98765 43210",
+      gstin:   "22AAAAK1234A1Z5"
+    },
+    invoice: {
+      number:  "INV-2026-0847",
+      date:    "20 Apr 2026",
+      status:  "Paid"           // "Paid" | "Unpaid" | "Due"
+    },
+    customer: {
+      name:    "Sharma General Store",
+      address: "Pandri, Raipur – 492004",
+      gstin:   "22BBBBS5678B1Z1"
+    },
+    meta: {
+      dueDate:        "05 May 2026",
+      paymentMode:    "UPI / Cash",
+      placeOfSupply:  "Chhattisgarh (22)"
+    },
+    bank: {
+      name:   "SBI, Sarafa Branch",
+      ac:     "3210 0987 6543",
+      ifsc:   "SBIN0004321",
+      upi:    "khandelwal@sbi"
+    },
+    terms: "Goods once sold will not be taken back.",
+
+    // Each item: { sno, name, hsn, qty, unit, rate, gst (%), disc (₹) }
+    items: [
+      { sno:1,  name:"Parle-G Biscuits (38g×24)",  hsn:"1905", qty:12, unit:"Ctn", rate:96,  gst:5,  disc:0  },
+      { sno:2,  name:"Surf Excel Matic 1kg",        hsn:"3402", qty:24, unit:"Pcs", rate:185, gst:18, disc:10 },
+      { sno:3,  name:"Amul Butter 500g",             hsn:"0405", qty:30, unit:"Pcs", rate:270, gst:12, disc:0  },
+      { sno:4,  name:"Tata Salt 1kg ×24",            hsn:"2501", qty:5,  unit:"Ctn", rate:440, gst:5,  disc:20 },
+      { sno:5,  name:"Fortune Sunflower Oil 1L",     hsn:"1512", qty:18, unit:"Pcs", rate:145, gst:5,  disc:0  },
+      { sno:6,  name:"Maggi Noodles 70g ×12",        hsn:"1902", qty:10, unit:"Ctn", rate:120, gst:18, disc:5  },
+      { sno:7,  name:"Dettol Soap 75g ×4",           hsn:"3401", qty:20, unit:"Pck", rate:88,  gst:18, disc:0  },
+      { sno:8,  name:"Colgate Strong Teeth 200g",    hsn:"3306", qty:15, unit:"Pcs", rate:92,  gst:18, disc:0  },
+      { sno:9,  name:"Aashirvaad Atta 5kg",          hsn:"1101", qty:8,  unit:"Bag", rate:265, gst:0,  disc:0  },
+      { sno:10, name:"Bournvita 500g",               hsn:"1806", qty:12, unit:"Pcs", rate:310, gst:18, disc:15 },
+      { sno:11, name:"Lifebuoy Handwash 250ml",      hsn:"3401", qty:24, unit:"Pcs", rate:75,  gst:18, disc:0  },
+      { sno:12, name:"Horlicks Classic 400g",        hsn:"1901", qty:10, unit:"Pcs", rate:295, gst:18, disc:0  },
+      { sno:13, name:"Britannia Good Day 300g",      hsn:"1905", qty:15, unit:"Pcs", rate:55,  gst:5,  disc:0  },
+      { sno:14, name:"Haldiram Namkeen 400g",        hsn:"2106", qty:20, unit:"Pcs", rate:130, gst:12, disc:10 },
+      { sno:15, name:"Nescafe Classic 50g",          hsn:"2101", qty:18, unit:"Pcs", rate:215, gst:18, disc:0  },
+      { sno:16, name:"Vim Dishwash Bar 200g",        hsn:"3402", qty:30, unit:"Pcs", rate:28,  gst:18, disc:0  },
+      { sno:17, name:"Dove Shampoo 180ml",           hsn:"3305", qty:12, unit:"Pcs", rate:175, gst:18, disc:5  },
+      { sno:18, name:"Kurkure Masala Munch 90g",     hsn:"1905", qty:24, unit:"Pcs", rate:20,  gst:12, disc:0  },
+      { sno:19, name:"Cadbury Dairy Milk 40g ×16",   hsn:"1806", qty:10, unit:"Box", rate:320, gst:18, disc:0  },
+    ]
+  };
+
+  // ═══════════════════════════════════════════════════
+  //  CONFIG
+  // ═══════════════════════════════════════════════════
+  const ITEMS_PER_PAGE = 15; // Change this value to adjust rows per page
+
+  // ═══════════════════════════════════════════════════
+  //  UTILITIES
+  // ═══════════════════════════════════════════════════
+  function fmt(n) {
+    return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function numberToWords(n) {
+    const ones = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine",
+                  "Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen",
+                  "Seventeen","Eighteen","Nineteen"];
+    const tens = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+    if (n === 0) return "Zero";
+    function hw(x) {
+      if (x < 20) return ones[x];
+      if (x < 100) return tens[Math.floor(x/10)] + (x%10 ? " " + ones[x%10] : "");
+      return ones[Math.floor(x/100)] + " Hundred" + (x%100 ? " " + hw(x%100) : "");
+    }
+    let r = "", rem = Math.floor(n);
+    if (rem >= 10000000) { r += hw(Math.floor(rem/10000000)) + " Crore "; rem %= 10000000; }
+    if (rem >= 100000)   { r += hw(Math.floor(rem/100000))   + " Lakh ";  rem %= 100000;   }
+    if (rem >= 1000)     { r += hw(Math.floor(rem/1000))     + " Thousand "; rem %= 1000;  }
+    if (rem > 0)           r += hw(rem);
+    const paise = Math.round((n % 1) * 100);
+    return r.trim() + " Rupees" + (paise > 0 ? " & " + hw(paise) + " Paise" : "") + " Only";
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  COMPUTE ROW TOTALS
+  // ═══════════════════════════════════════════════════
+  const computed = billData.items.map(it => {
+    const taxable = (it.qty * it.rate) - it.disc;
+    const gstAmt  = taxable * (it.gst / 100);
+    return { ...it, taxable, gstAmt, total: taxable + gstAmt };
+  });
+
+  const grandSubtotal = computed.reduce((a, r) => a + r.taxable, 0);
+  const grandGst      = computed.reduce((a, r) => a + r.gstAmt,  0);
+  const grandDisc     = computed.reduce((a, r) => a + r.disc,    0);
+  const grandTotal    = grandSubtotal + grandGst;
+
+  // ═══════════════════════════════════════════════════
+  //  SPLIT INTO PAGES
+  // ═══════════════════════════════════════════════════
+  const pages = [];
+  for (let i = 0; i < computed.length; i += ITEMS_PER_PAGE) {
+    pages.push(computed.slice(i, i + ITEMS_PER_PAGE));
+  }
+  const totalPages = pages.length;
+
+  // ═══════════════════════════════════════════════════
+  //  HTML BUILDERS
+  // ═══════════════════════════════════════════════════
+  function makeColgroup() {
+    return `<colgroup>
+      <col class="c-sno">
+      <col class="c-item">
+      <col class="c-qty">
+      <col class="c-unit">
+      <col class="c-rate">
+      <col class="c-gst">
+      <col class="c-disc">
+      <col class="c-amt">
+    </colgroup>`;
+  }
+
+  function makeThead() {
+    return `<thead><tr>
+      <th class="th-sno">#</th>
+      <th class="th-item">Item / HSN</th>
+      <th>Qty</th>
+      <th>Unit</th>
+      <th>Rate ₹</th>
+      <th>GST%</th>
+      <th>Disc ₹</th>
+      <th class="th-amt">Amount ₹</th>
+    </tr></thead>`;
+  }
+
+  function makeRow(it) {
+    return `<tr>
+      <td class="td-sno">${String(it.sno).padStart(2, '0')}</td>
+      <td class="td-item">
+        <div class="iname">${it.name}</div>
+        <div class="ihsn">HSN ${it.hsn}</div>
+      </td>
+      <td class="mono">${it.qty}</td>
+      <td class="mono">${it.unit}</td>
+      <td class="mono">${fmt(it.rate)}</td>
+      <td class="mono">${it.gst}%</td>
+      <td class="mono">${it.disc > 0 ? '—' + fmt(it.disc) : '—'}</td>
+      <td class="td-amt">${fmt(it.total)}</td>
+    </tr>`;
+  }
+
+  // ═══════════════════════════════════════════════════
+  //  RENDER PAGES
+  // ═══════════════════════════════════════════════════
+  const container = document.getElementById('billContainer');
+
+  pages.forEach((pageItems, pi) => {
+    const isFirst   = pi === 0;
+    const isLast    = pi === totalPages - 1;
+    const pageNum   = pi + 1;
+    const prevItems = computed.slice(0, pi * ITEMS_PER_PAGE);
+    const carriedAmt = prevItems.reduce((a, r) => a + r.total, 0);
+    const pageAmt    = pageItems.reduce((a, r) => a + r.total, 0);
+
+    let html = `<div class="page">`;
+
+    // ── HEADER + META: Page 1 only ──
+    if (isFirst) {
+      html += `
+      <div class="hdr">
+        <div>
+          <div class="sname">${billData.shop.name}</div>
+          <div class="sinfo">
+            ${billData.shop.address} &nbsp;·&nbsp; Ph: ${billData.shop.phone}<br>
+            GSTIN: ${billData.shop.gstin}
+          </div>
+        </div>
+        <div class="iside">
+          <div class="ilabel">Tax Invoice</div>
+          <div class="inum">${billData.invoice.number}</div>
+          <div class="idate">${billData.invoice.date}</div>
+          <div class="ptag">${billData.invoice.status}</div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mb">
+          <div class="ml">Bill To</div>
+          <div class="mv">${billData.customer.name}</div>
+          <div class="ms">${billData.customer.address}</div>
+          <div class="ms">GSTIN: ${billData.customer.gstin}</div>
+        </div>
+        <div class="mb">
+          <div class="ml">Due Date</div>
+          <div class="mv">${billData.meta.dueDate}</div>
+          <div style="margin-top:6px;">
+            <div class="ml">Payment</div>
+            <div class="mv">${billData.meta.paymentMode}</div>
+          </div>
+        </div>
+        <div class="mb">
+          <div class="ml">Place of Supply</div>
+          <div class="mv">${billData.meta.placeOfSupply}</div>
+        </div>
+      </div>`;
+    }
+
+    // ── PAGE BAR ──
+    html += `
+    <div class="pgbar">
+      <span>${billData.items.length} items total</span>
+      <span>Page ${pageNum} of ${totalPages}</span>
+    </div>`;
+
+    // ── TABLE ──
+    html += `<table>${makeColgroup()}${makeThead()}<tbody>`;
+
+    // Carried Forward row (continuation pages)
+    if (!isFirst) {
+      html += `
+      <tr class="carried">
+        <td class="td-sno" colspan="2" style="padding-left:1.4rem;">
+          Carried Forward from Page ${pageNum - 1}
+        </td>
+        <td colspan="5"></td>
+        <td class="td-amt">${fmt(carriedAmt)}</td>
+      </tr>`;
+    }
+
+    // Item rows
+    pageItems.forEach(it => { html += makeRow(it); });
+
+    // Carried To row (non-last pages)
+    if (!isLast) {
+      html += `
+      <tr class="carried">
+        <td class="td-sno" colspan="2" style="padding-left:1.4rem;">
+          Carried to Page ${pageNum + 1}
+        </td>
+        <td colspan="5"></td>
+        <td class="td-amt">${fmt(carriedAmt + pageAmt)}</td>
+      </tr>`;
+    }
+
+    html += `</tbody></table>`;
+
+    // ── FOOTER: Last page only ──
+    if (isLast) {
+      html += `
+      <div class="ftr">
+        <div class="fnotes">
+          <div class="fnl">Bank Details</div>
+          <div class="brow"><span class="bk">Bank</span><span class="bv">${billData.bank.name}</span></div>
+          <div class="brow"><span class="bk">A/C</span><span class="bv">${billData.bank.ac}</span></div>
+          <div class="brow"><span class="bk">IFSC</span><span class="bv">${billData.bank.ifsc}</span></div>
+          <div class="brow"><span class="bk">UPI</span><span class="bv">${billData.bank.upi}</span></div>
+          <div style="margin-top:8px;">
+            <div class="fnl">Terms</div>
+            <div class="ntext">${billData.terms.replace(/\n/g, '<br>')}</div>
+          </div>
+        </div>
+        <div class="tots">
+          <div class="trow"><span class="tk">Subtotal</span><span class="tv">${fmt(grandSubtotal)}</span></div>
+          <div class="tdiv"></div>
+          <div class="trow">
+            <span class="tk" style="font-size:11.5px;">CGST</span>
+            <span class="tv" style="font-size:11.5px;">${fmt(grandGst / 2)}</span>
+          </div>
+          <div class="trow">
+            <span class="tk" style="font-size:11.5px;">SGST</span>
+            <span class="tv" style="font-size:11.5px;">${fmt(grandGst / 2)}</span>
+          </div>
+          <div class="trow">
+            <span class="tk" style="font-size:11.5px;">Total GST</span>
+            <span class="tv" style="font-size:11.5px;">${fmt(grandGst)}</span>
+          </div>
+          <div class="trow">
+            <span class="tk" style="font-size:11.5px;">Discount</span>
+            <span class="tv" style="font-size:11.5px;">— ${fmt(grandDisc)}</span>
+          </div>
+          <div class="grand">
+            <span class="gk">Grand Total</span>
+            <span class="gv">₹${fmt(grandTotal)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="stamp">
+        <div class="words">${numberToWords(grandTotal)}</div>
+        <div class="sig">
+          <div class="sigline"></div>
+          <div class="siglbl">Authorised Signatory</div>
+        </div>
+      </div>`;
+    }
+
+    html += `<div class="powered">
+      Generated by VyapaarOS Pro · vyapaaros.in
+      ${totalPages > 1 ? ' &nbsp;·&nbsp; Page ' + pageNum + ' of ' + totalPages : ''}
+    </div>`;
+
+    html += `</div>`; // .page
+
+    container.innerHTML += html;
+  });
+</script>
+
+</body>
+</html>

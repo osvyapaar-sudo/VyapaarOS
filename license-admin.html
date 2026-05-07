@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyapaarOS License Manager</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #fff; min-height: 100vh; padding: 20px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #4ade80; margin-bottom: 20px; }
+    .card { background: #16213e; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; color: #94a3b8; }
+    input, select { width: 100%; padding: 12px; border: 1px solid #334155; border-radius: 8px; background: #0f172a; color: #fff; font-size: 14px; }
+    input:focus, select:focus { outline: none; border-color: #4ade80; }
+    .btn { padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; }
+    .btn-primary { background: #4ade80; color: #0f172a; }
+    .btn-primary:hover { background: #22c55e; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-warning { background: #f59e0b; color: #0f172a; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 600; }
+    .status-active { color: #4ade80; }
+    .status-revoked { color: #ef4444; }
+    .status-expired { color: #f59e0b; }
+    .message { padding: 12px; border-radius: 8px; margin-bottom: 15px; }
+    .message-success { background: #064e3b; color: #4ade80; }
+    .message-error { background: #7f1d1d; color: #fca5a5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: #16213e; border-radius: 12px; padding: 20px; text-align: center; }
+    .stat-number { font-size: 32px; font-weight: bold; color: #4ade80; }
+    .stat-label { color: #94a3b8; margin-top: 5px; }
+    .actions { display: flex; gap: 8px; }
+    .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+    .modal.active { display: flex; }
+    .modal-content { background: #16213e; border-radius: 12px; padding: 30px; max-width: 500px; width: 90%; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-close { background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab { padding: 10px 20px; background: #16213e; border: none; border-radius: 8px; color: #94a3b8; cursor: pointer; }
+    .tab.active { background: #4ade80; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔑 VyapaarOS License Manager</h1>
+    
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number" id="totalCount">0</div>
+        <div class="stat-label">Total Licenses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="activeCount">0</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="revokedCount">0</div>
+        <div class="stat-label">Revoked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="expiredCount">0</div>
+        <div class="stat-label">Expired</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Licenses</h2>
+        <button class="btn btn-primary" onclick="openModal()">+ Create License</button>
+      </div>
+      
+      <div id="message"></div>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>License Key</th>
+            <th>HWID</th>
+            <th>Plan</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Expires</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="licenseTable">
+          <tr><td colspan="7" style="text-align: center; color: #94a3b8;">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create License Modal -->
+  <div class="modal" id="createModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create New License</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      
+      <div class="form-group">
+        <label>License Key (or leave blank to auto-generate)</label>
+        <input type="text" id="newLicenseKey" placeholder="VOS-XXXX-XXXX-XXXX">
+      </div>
+      
+      <div class="grid">
+        <div class="form-group">
+          <label>Plan</label>
+          <select id="plan">
+            <option value="pro">Pro</option>
+            <option value="basic">Basic</option>
+            <option value="starter">Starter</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Expires At (leave blank for no expiry)</label>
+        <input type="datetime-local" id="expiresAt">
+      </div>
+      
+      <button class="btn btn-primary" style="width: 100%;" onclick="createLicense()">Create License</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://poxkppmkyuplounuurqj.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBveGtwcG1reXVwbG91bnV1cnFqIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NzUzOTQ1NCwiZXhwIjoyMDkzMTE1NDU0fQ.YHAjKotn8wAd1TzVCTrOGL8OilFt52O6s_aioM2VE-8';
+
+    function showMessage(msg, type = 'success') {
+      const el = document.getElementById('message');
+      el.innerHTML = `<div class="message message-${type}">${msg}</div>`;
+      setTimeout(() => el.innerHTML = '', 5000);
+    }
+
+    async function apiCall(endpoint, options = {}) {
+      const response = await fetch(SUPABASE_URL + '/rest/v1/' + endpoint, {
+        method: options.method || 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Prefer': options.prefer || ''
+        },
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      
+      const text = await response.text();
+      try {
+        return { ok: response.ok, data: JSON.parse(text) };
+      } catch {
+        return { ok: response.ok, data: text };
+      }
+    }
+
+    function generateLicenseKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let key = 'VOS-';
+      for (let i = 0; i < 3; i++) {
+        let part = '';
+        for (let j = 0; j < 4; j++) part += chars[Math.floor(Math.random() * chars.length)];
+        key += part + (i < 2 ? '-' : '');
+      }
+      return key;
+    }
+
+    async function loadLicenses() {
+      const result = await apiCall('licenses?order=created_at.desc');
+      
+      if (!result.ok) {
+        showMessage('Failed to load licenses: ' + result.data.message, 'error');
+        return;
+      }
+      
+      const licenses = result.data || [];
+      const tbody = document.getElementById('licenseTable');
+      
+      if (licenses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #94a3b8;">No licenses found. Create one!</td></tr>';
+      } else {
+        tbody.innerHTML = licenses.map(lic => {
+          const statusClass = lic.status === 'active' ? 'status-active' : lic.status === 'revoked' ? 'status-revoked' : 'status-expired';
+          const statusText = lic.status.charAt(0).toUpperCase() + lic.status.slice(1);
+          const expires = lic.expires_at ? new Date(lic.expires_at).toLocaleString('en-IN') : 'Never';
+          const created = lic.created_at ? new Date(lic.created_at).toLocaleString('en-IN') : '-';
+          
+          return `
+            <tr>
+              <td style="font-family: monospace;">${lic.license_key}</td>
+              <td style="font-family: monospace; font-size: 12px;">${lic.hwid || '-'}</td>
+              <td>${lic.plan || 'pro'}</td>
+              <td class="${statusClass}">${statusText}</td>
+              <td>${created}</td>
+              <td>${expires}</td>
+              <td>
+                <div class="actions">
+                  ${lic.status === 'active' 
+                    ? `<button class="btn btn-danger btn-sm" onclick="revokeLicense('${lic.id}')">Revoke</button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="activateLicense('${lic.id}')">Activate</button>`
+                  }
+                  <button class="btn btn-warning btn-sm" onclick="deleteLicense('${lic.id}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      
+      // Update stats
+      document.getElementById('totalCount').textContent = licenses.length;
+      document.getElementById('activeCount').textContent = licenses.filter(l => l.status === 'active').length;
+      document.getElementById('revokedCount').textContent = licenses.filter(l => l.status === 'revoked').length;
+      document.getElementById('expiredCount').textContent = licenses.filter(l => l.expires_at && new Date(l.expires_at) < new Date()).length;
+    }
+
+    async function createLicense() {
+      const licenseKey = document.getElementById('newLicenseKey').value.trim() || generateLicenseKey();
+      const plan = document.getElementById('plan').value;
+      const expiresAt = document.getElementById('expiresAt').value;
+      
+      const body = {
+        license_key: licenseKey.toUpperCase(),
+        plan: plan,
+        expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+        status: 'active'
+      };
+      
+      const result = await apiCall('licenses', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: body
+      });
+      
+      if (result.ok) {
+        showMessage('License created successfully!');
+        closeModal();
+        loadLicenses();
+        
+        // Clear form
+        document.getElementById('newLicenseKey').value = '';
+      } else {
+        showMessage('Failed to create license: ' + (result.data?.message || result.data), 'error');
+      }
+    }
+
+    async function revokeLicense(id) {
+      if (!confirm('Are you sure you want to revoke this license?')) return;
+      
+      const result = await apiCall('licenses?id=eq.' + id, {
+        method: 'PATCH',
+        prefer: 'return=minimal',
+        body: { status: 'revoked' }
+      });
+      
+      if (result.ok) {
+        showMessage('License revoked successfully!');
+        loadLicenses();
+      } else {
+        showMessage('Failed to revoke license: ' + (result.data?.message || result.data), 'error');
+      }
+    }
+
+    async function activateLicense(id) {
+      if (!confirm('Are you sure you want to reactivate this license?')) return;
+      
+      const result = await apiCall('licenses?id=eq.' + id, {
+        method: 'PATCH',
+        prefer: 'return=minimal',
+        body: { status: 'active' }
+      });
+      
+      if (result.ok) {
+        showMessage('License activated successfully!');
+        loadLicenses();
+      } else {
+        showMessage('Failed to activate license: ' + (result.data?.message || result.data), 'error');
+      }
+    }
+
+    async function deleteLicense(id) {
+      if (!confirm('Are you sure you want to permanently delete this license? This cannot be undone!')) return;
+      
+      const result = await apiCall('licenses?id=eq.' + id, {
+        method: 'DELETE',
+        prefer: 'return=minimal'
+      });
+      
+      if (result.ok) {
+        showMessage('License deleted successfully!');
+        loadLicenses();
+      } else {
+        showMessage('Failed to delete license: ' + (result.data?.message || result.data), 'error');
+      }
+    }
+
+    function openModal() {
+      document.getElementById('createModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('createModal').classList.remove('active');
+    }
+
+    // Load on start
+    loadLicenses();
+  </script>
+</body>
+</html>

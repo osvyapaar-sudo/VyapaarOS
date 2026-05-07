@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VyapaarOS License Activation</title>
+  <style>
+    :root {
+      --bg: #0a1020;
+      --card: #101a33;
+      --muted: #9fb1d1;
+      --text: #f5f9ff;
+      --accent: #00e87a;
+      --warn: #ffcc66;
+      --err: #ff6b6b;
+      --line: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: radial-gradient(circle at 12% 10%, #182b55, #081022 46%, #050913 100%); color: var(--text); font-family: "Segoe UI", Arial, sans-serif; }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .card {
+      width: min(560px, 100%);
+      background: linear-gradient(165deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 26px 60px rgba(0,0,0,0.45);
+      padding: 24px;
+    }
+    .title { font-size: 24px; font-weight: 700; letter-spacing: 0.2px; margin: 0; }
+    .sub { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 14px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,232,122,0.28);
+      background: rgba(0,232,122,0.1);
+      font-size: 11px;
+      color: #b9fbdc;
+      letter-spacing: 0.3px;
+    }
+    .section { margin-top: 18px; }
+    .label { font-size: 12px; color: #bfd0ea; margin-bottom: 6px; display: block; }
+    .mono {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.35);
+      color: #cde3ff;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      letter-spacing: 0.25px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      outline: none;
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      font-size: 14px;
+    }
+    input:focus { border-color: rgba(0,232,122,0.6); box-shadow: 0 0 0 2px rgba(0,232,122,0.17); }
+    .btns { display: flex; gap: 10px; margin-top: 16px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #00e87a, #00b15d);
+      color: #042512;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: #e6f1ff;
+      border: 1px solid var(--line);
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.55;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .msg.ok { display: block; color: #b7fddf; border-color: rgba(0,232,122,0.34); background: rgba(0,232,122,0.1); }
+    .msg.warn { display: block; color: #ffe5ae; border-color: rgba(255,204,102,0.34); background: rgba(255,204,102,0.1); }
+    .msg.err { display: block; color: #ffd0d0; border-color: rgba(255,107,107,0.34); background: rgba(255,107,107,0.1); }
+    .small { margin-top: 12px; color: #99afd3; font-size: 11px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 class="title">Activate VyapaarOS Pro</h1>
+    <div class="sub">This copy is locked to your hardware for paid-license protection. Enter your license key to continue.</div>
+    <div class="chip">Secure HWID binding enabled</div>
+
+    <div class="section">
+      <label class="label">Hardware ID</label>
+      <div class="mono" id="hwid">Loading...</div>
+    </div>
+
+    <div class="section">
+      <label class="label" for="license-key">License Key</label>
+      <input id="license-key" placeholder="VOS-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+      <div class="btns">
+        <button class="btn-primary" id="activate-btn">Activate License</button>
+        <button class="btn-secondary" id="refresh-btn">Refresh Status</button>
+        <button class="btn-secondary" id="test-btn">Test Connection</button>
+      </div>
+      <div class="msg" id="status-msg"></div>
+    </div>
+
+    <div class="small">Need help? Share your HWID and payment details with the software owner to get activation.</div>
+  </div>
+
+  <script>
+    (function () {
+      var hwidEl = document.getElementById('hwid');
+      var keyEl = document.getElementById('license-key');
+      var statusEl = document.getElementById('status-msg');
+      var activateBtn = document.getElementById('activate-btn');
+      var refreshBtn = document.getElementById('refresh-btn');
+
+      function setMsg(type, text) {
+        statusEl.className = 'msg ' + (type || '');
+        statusEl.textContent = text || '';
+      }
+
+      function describeStatus(status) {
+        if (!status) return 'Unable to check license status.';
+        if (status.ok) {
+          return 'License active.\nPlan: ' + (status.plan || '-') + '\nExpires: ' + (status.expiresAt ? new Date(status.expiresAt).toLocaleString() : 'No expiry');
+        }
+        if (status.message) return status.message;
+        return 'License not active (' + (status.state || 'unknown') + ').';
+      }
+
+      function setBusy(isBusy) {
+        activateBtn.disabled = !!isBusy;
+        refreshBtn.disabled = !!isBusy;
+        keyEl.disabled = !!isBusy;
+        activateBtn.textContent = isBusy ? 'Activating...' : 'Activate License';
+      }
+
+      function normalizeKeyInput(value) {
+        return String(value || '').trim().toUpperCase().replace(/\s+/g, '');
+      }
+
+      function loadStatus(showOk) {
+        if (!window.appBridge || !window.appBridge.getLicenseStatus) {
+          setMsg('err', 'Bridge unavailable: cannot read license status.');
+          return;
+        }
+        window.appBridge.getLicenseStatus().then(function (status) {
+          hwidEl.textContent = (status && status.hwid) ? status.hwid : 'Unavailable';
+          if (status && status.ok) {
+            if (showOk) setMsg('ok', describeStatus(status) + '\nOpening app...');
+          } else {
+            setMsg('warn', describeStatus(status));
+          }
+        }).catch(function (err) {
+          setMsg('err', 'Status check failed: ' + (err && err.message ? err.message : String(err)));
+        });
+      }
+
+      activateBtn.addEventListener('click', function () {
+        var key = normalizeKeyInput(keyEl.value);
+        if (!key) {
+          setMsg('warn', 'Enter your license key first.');
+          return;
+        }
+        if (!window.appBridge || !window.appBridge.activateLicense) {
+          setMsg('err', 'Bridge unavailable: cannot activate license.');
+          return;
+        }
+        setBusy(true);
+        setMsg('warn', 'Contacting license server...');
+        window.appBridge.activateLicense({ licenseKey: key }).then(function (result) {
+          if (result && result.ok) {
+            setMsg('ok', 'Activation successful. Opening app...');
+            return;
+          }
+          setBusy(false);
+          setMsg('err', (result && result.message) ? result.message : 'Activation failed.');
+        }).catch(function (err) {
+          setBusy(false);
+          setMsg('err', 'Activation error: ' + (err && err.message ? err.message : String(err)));
+        });
+      });
+
+      refreshBtn.addEventListener('click', function () {
+        loadStatus(true);
+      });
+
+      document.getElementById('test-btn').addEventListener('click', function () {
+        setMsg('warn', 'Testing Supabase connection...');
+        if (!window.appBridge || !window.appBridge.testSupabase) {
+          setMsg('err', 'Bridge unavailable');
+          return;
+        }
+        window.appBridge.testSupabase().then(function (result) {
+          if (result && result.ok) {
+            setMsg('ok', result.message + ' Licenses found: ' + (result.data ? result.data.length : 0));
+          } else {
+            setMsg('err', result.message);
+          }
+        }).catch(function (err) {
+          setMsg('err', 'Test error: ' + (err && err.message ? err.message : String(err)));
+        });
+      });
+
+      keyEl.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          activateBtn.click();
+        }
+      });
+
+      loadStatus(false);
+    })();
+  </script>
+</body>
+</html>

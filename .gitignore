@@ -1,0 +1,6 @@
+node_modules/
+dist/
+licensing-server/node_modules/
+licensing-server/.env
+licensing-server/keys/
+licensing-server/data/
